@@ -1,0 +1,138 @@
+.arcCard {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 16px 12px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
+  transition: background 240ms ease, border-color 240ms ease;
+}
+
+.arcCard[data-phase="dusk"] {
+  background: linear-gradient(180deg, #fff6ed 0%, #ffffff 100%);
+  border-color: #f4d8b8;
+}
+
+.arcCard[data-phase="night"] {
+  background: linear-gradient(180deg, #f3f6ff 0%, #fafbff 100%);
+  border-color: #dbe3f7;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.conditionBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.phaseDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: #eab308;
+}
+
+.arcCard[data-phase="dusk"] .phaseDot {
+  background-color: #f97316;
+}
+
+.arcCard[data-phase="night"] .phaseDot {
+  background-color: #4f46e5;
+}
+
+.timeText {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.svgWrap {
+  width: 100%;
+  display: block;
+}
+
+.sunRays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sunRotate 28s linear infinite;
+}
+
+.starPulse {
+  animation: starTwinkle 3.2s ease-in-out infinite;
+}
+
+.starPulseDelay {
+  animation: starTwinkle 3.2s ease-in-out 1.4s infinite;
+}
+
+.rainDrop {
+  animation: rainFall 1.3s linear infinite;
+}
+
+.rainDropDelay {
+  animation: rainFall 1.3s linear 0.65s infinite;
+}
+
+.horizonRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+@keyframes sunRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes rainFall {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunRays,
+  .starPulse,
+  .starPulseDelay,
+  .rainDrop,
+  .rainDropDelay {
+    animation: none;
+  }
+}
