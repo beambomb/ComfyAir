@@ -166,7 +166,7 @@ export async function fetchPrediction(
       typeof d.raw_predicted_temp === "number" ? d.raw_predicted_temp : d.recommended_setpoint,
     heat_index_c: typeof d.heat_index_c === "number" ? d.heat_index_c : input.outdoor_temp,
     estimated_savings_percent: d.estimated_savings_percent,
-    model_used: typeof d.model_used === "string" ? d.model_used : "GradientBoostingRegressor",
+    model_used: typeof d.model_used === "string" ? d.model_used : "XGBRegressor",
     model_r2: typeof d.model_r2 === "number" ? d.model_r2 : null,
     personal_bias_c: typeof d.personal_bias_c === "number" ? d.personal_bias_c : 0,
     feedback_count: typeof d.feedback_count === "number" ? d.feedback_count : 0,

@@ -14,14 +14,15 @@ from app.core.storage import get_storage
 from app.schemas.prediction import PredictionRequest, PredictionResponse
 from app.services.thermal import (
     FEATURE_NAMES,
+    MODE_ADJUSTMENTS,
     adaptive_fallback_setpoint,
     build_feature_vector,
     compute_heat_index_c,
 )
 
 MODELS_DIR = Path(__file__).resolve().parents[2] / "ml_models"
-MODEL_PATH = MODELS_DIR / "comfyair_model.pkl"
-METADATA_PATH = MODELS_DIR / "model_metadata.json"
+MODEL_PATH = MODELS_DIR / "comfyair_model_xgb.pkl"
+METADATA_PATH = MODELS_DIR / "model_metadata_xgb.json"
 WIB = timezone(timedelta(hours=7))
 
 MODE_DESCRIPTIONS = {
@@ -77,7 +78,7 @@ class MLService:
         hour = req.hour if req.hour is not None else datetime.now(WIB).hour
         heat_index = compute_heat_index_c(req.outdoor_temp, req.humidity)
 
-        model_used = self.metadata.get("model_name", "GradientBoostingRegressor")
+        model_used = self.metadata.get("model_name", "XGBRegressor")
         model_r2 = self.metadata.get("test_r2")
 
         target_user = user_id or req.user_id
@@ -88,16 +89,11 @@ class MLService:
 
         if self.model is not None:
             try:
-                features = build_feature_vector(
-                    outdoor_temp=req.outdoor_temp,
-                    humidity=req.humidity,
-                    hour=hour,
-                    mode=req.mode,
-                    ac_power_pk=req.ac_power_pk,
-                )
-                raw_pred = float(
+                features = build_feature_vector(outdoor_temp=req.outdoor_temp)
+                base_pred = float(
                     self.model.predict(np.asarray([features], dtype=np.float64))[0]
                 )
+                raw_pred = base_pred + MODE_ADJUSTMENTS.get(req.mode, 0.0)
             except Exception:
                 raw_pred = float(
                     adaptive_fallback_setpoint(req.outdoor_temp, req.humidity, req.mode)
