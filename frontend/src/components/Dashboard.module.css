@@ -152,6 +152,11 @@
   color: var(--text-secondary);
 }
 
+.modelNote[data-warn] {
+  color: #b45309;
+  font-weight: 500;
+}
+
 .feedbackSection {
   margin-top: 18px;
   padding-top: 16px;
@@ -241,6 +246,36 @@
 .resetButton:hover {
   color: var(--accent-hover);
   text-decoration: underline;
+}
+
+.simToggle {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.simToggle:hover {
+  border-color: var(--rule-strong);
+  color: var(--text);
+}
+
+.simToggle[aria-pressed="true"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.liveSource {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
 }
 
 .citySelect {
