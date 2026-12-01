@@ -45,7 +45,7 @@
 }
 
 .periodOption:hover {
-  background-color: rgba(10, 10, 10, 0.05);
+  background-color: var(--surface-hover);
 }
 
 .periodOption[data-checked] {

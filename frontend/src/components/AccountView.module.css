@@ -32,7 +32,7 @@
 
 .logoutBtn:hover {
   background-color: var(--rule-strong);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .profileList {
