@@ -134,9 +134,11 @@ export default function Dashboard() {
             </div>
 
             <p className={styles.modelNote}>
-              {controls.power
-                ? `Indeks panas ${rec.heatIndexC}°C, ${rec.modelUsed}${biasSuffix}`
-                : "AC dalam keadaan mati"}
+              {!controls.power
+                ? "AC dalam keadaan mati"
+                : rec.setpoint > controls.outdoorTemp
+                  ? "Disarankan untuk tidak menyalakan AC"
+                  : `Indeks panas ${rec.heatIndexC}°C, ${rec.modelUsed}${biasSuffix}`}
             </p>
 
             {controls.power && link !== "offline" ? (

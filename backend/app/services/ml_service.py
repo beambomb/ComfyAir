@@ -108,7 +108,7 @@ class MLService:
             model_r2 = None
 
         calibrated_pred = raw_pred + personal_bias_c
-        setpoint = int(max(22, min(27, round(calibrated_pred))))
+        setpoint = int(max(18, min(27, round(calibrated_pred))))
         savings = max(0.0, (setpoint - 20) * 6.5)
 
         try:
@@ -120,12 +120,18 @@ class MLService:
         except Exception:
             pass
 
+        comfort_description = (
+            "Disarankan untuk tidak menyalakan AC"
+            if setpoint > req.outdoor_temp
+            else MODE_DESCRIPTIONS.get(req.mode, "Mode normal")
+        )
+
         return PredictionResponse(
             recommended_setpoint=setpoint,
             raw_predicted_temp=round(calibrated_pred, 2),
             heat_index_c=heat_index,
             mode=req.mode,
-            comfort_description=MODE_DESCRIPTIONS.get(req.mode, "Mode normal"),
+            comfort_description=comfort_description,
             estimated_savings_percent=round(savings, 1),
             model_used=model_used,
             model_r2=model_r2,

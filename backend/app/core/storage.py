@@ -609,8 +609,8 @@ class ComfyAirStorage:
         if count == 0:
             return (0.0, 0)
         total = sum(float(r["delta_c"]) for r in rows)
-        raw_bias = (total / (count + 2.0)) * 1.5
-        bias = round(max(-2.0, min(2.0, raw_bias)), 2)
+        raw_bias = total * 0.85
+        bias = round(max(-6.0, min(3.0, raw_bias)), 2)
         return (bias, count)
 
     def reset_comfort_feedback(self, user_id: str | None) -> None:
