@@ -323,6 +323,10 @@ def test_tc20_weather_get_valid_city(client: TestClient, monkeypatch: pytest.Mon
         "city": "Yogyakarta",
         "temp": 30.2,
         "humidity": 76.0,
+        "weather_code": 1,
+        "is_day": True,
+        "sunrise": "05.30",
+        "sunset": "17.45",
         "observed_at": "2026-11-28T02:00:00Z",
         "source": "open-meteo",
         "upstream_latency_ms": 42.5,
@@ -332,6 +336,8 @@ def test_tc20_weather_get_valid_city(client: TestClient, monkeypatch: pytest.Mon
     assert res.status_code == 200
     assert res.json()["city"] == "Yogyakarta"
     assert res.json()["temp"] == 30.2
+    assert res.json()["is_day"] is True
+    assert res.json()["sunrise"] == "05.30"
 
 
 def test_tc21_weather_unsupported_city_returns_404(client: TestClient):
