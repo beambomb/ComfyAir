@@ -30,6 +30,9 @@ import {
 import { fetchWeatherSnapshot } from "@/lib/weather";
 
 export const AUTH_STORAGE_KEY = "comfyair_auth";
+export const THEME_STORAGE_KEY = "comfyair_theme";
+
+export type ThemeMode = "auto" | "light" | "dark";
 
 export type WeatherState =
   | { status: "loading" }
@@ -49,6 +52,7 @@ export type WeatherState =
 export type Controls = {
   outdoorTemp: number;
   humidity: number;
+  simulatedMinutes: number | null;
   mode: Mode;
   power: boolean;
   acPowerKw: number;
@@ -68,6 +72,7 @@ export type ComfortState = {
   city: string;
   weather: WeatherState;
   controls: Controls;
+  themeMode: ThemeMode;
   auth: AuthState;
   wsConnected: boolean;
   feedbackVersion: number;
@@ -91,6 +96,9 @@ export type ComfortAction =
   | { type: "weather/reset" }
   | { type: "temp/step"; delta: 1 | -1 }
   | { type: "humidity/step"; delta: 5 | -5 }
+  | { type: "time/set"; minutes: number | null }
+  | { type: "theme/set"; mode: ThemeMode }
+  | { type: "theme/cycle" }
   | { type: "mode/set"; mode: Mode }
   | { type: "power/toggle" }
   | { type: "acPower/set"; value: number }
@@ -107,6 +115,7 @@ const initialState: ComfortState = {
   controls: {
     outdoorTemp: OUTDOOR.sample,
     humidity: HUMIDITY.sample,
+    simulatedMinutes: null,
     mode: DEFAULT_MODE,
     power: true,
     acPowerKw: ENERGY.acPowerKw,
@@ -114,6 +123,7 @@ const initialState: ComfortState = {
     hoursPerNight: ENERGY.hoursPerNight,
     touched: false,
   },
+  themeMode: "auto",
   auth: {
     status: "guest",
     user: null,
@@ -146,7 +156,7 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
         ...state,
         city: action.city,
         weather: { status: "loading" },
-        controls: { ...controls, touched: false },
+        controls: { ...controls, simulatedMinutes: null, touched: false },
       };
     case "weather/loading":
       return { ...state, weather: { status: "loading" } };
@@ -183,6 +193,7 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
             ...controls,
             outdoorTemp: clampOutdoor(state.weather.temp),
             humidity: snapHumidity(state.weather.humidity),
+            simulatedMinutes: null,
             touched: false,
           },
         };
@@ -193,6 +204,7 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
           ...controls,
           outdoorTemp: OUTDOOR.sample,
           humidity: HUMIDITY.sample,
+          simulatedMinutes: null,
           touched: false,
         },
       };
@@ -214,6 +226,27 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
           touched: true,
         },
       };
+    case "time/set":
+      return {
+        ...state,
+        controls: {
+          ...controls,
+          simulatedMinutes: action.minutes,
+          touched:
+            action.minutes !== null ||
+            (state.weather.status === "live"
+              ? controls.outdoorTemp !== clampOutdoor(state.weather.temp) ||
+                controls.humidity !== snapHumidity(state.weather.humidity)
+              : false),
+        },
+      };
+    case "theme/set":
+      return { ...state, themeMode: action.mode };
+    case "theme/cycle": {
+      const next: ThemeMode =
+        state.themeMode === "auto" ? "light" : state.themeMode === "light" ? "dark" : "auto";
+      return { ...state, themeMode: next };
+    }
     case "mode/set":
       return { ...state, controls: { ...controls, mode: action.mode } };
     case "power/toggle":
@@ -357,6 +390,59 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
       }
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      if (saved === "auto" || saved === "light" || saved === "dark") {
+        dispatch({ type: "theme/set", mode: saved });
+      }
+    } catch {
+      // Ignore storage failures.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, state.themeMode);
+    } catch {
+      // Ignore storage failures.
+    }
+
+    const parseMin = (raw: string, fallback: number) => {
+      const parts = raw.replace(":", ".").split(".");
+      if (parts.length !== 2) return fallback;
+      const h = Number(parts[0]);
+      const m = Number(parts[1]);
+      return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : fallback;
+    };
+
+    const applyTheme = () => {
+      let isDark = false;
+      if (state.themeMode === "dark") {
+        isDark = true;
+      } else if (state.themeMode === "light") {
+        isDark = false;
+      } else {
+        const wibDate = new Date(Date.now() + 7 * 60 * 60 * 1000);
+        const nowMin =
+          state.controls.simulatedMinutes ?? wibDate.getUTCHours() * 60 + wibDate.getUTCMinutes();
+        const sunriseMin =
+          state.weather.status === "live" ? parseMin(state.weather.sunrise, 330) : 330;
+        const sunsetMin =
+          state.weather.status === "live" ? parseMin(state.weather.sunset, 1065) : 1065;
+        isDark = nowMin < sunriseMin || nowMin >= sunsetMin;
+      }
+      document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    };
+
+    applyTheme();
+    if (state.themeMode === "auto" && state.controls.simulatedMinutes === null) {
+      const id = window.setInterval(applyTheme, 30_000);
+      return () => window.clearInterval(id);
+    }
+    return undefined;
+  }, [state.themeMode, state.controls.simulatedMinutes, state.weather]);
 
   return (
     <StateContext.Provider value={state}>

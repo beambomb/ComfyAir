@@ -22,6 +22,22 @@
   --container-max: 960px;
 }
 
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface-muted: #162033;
+  --surface-hover: #1e293b;
+
+  --rule: #233048;
+  --rule-strong: #e2e8f0;
+  --input-border: #334155;
+
+  --text: #f1f5f9;
+  --text-secondary: #94a3b8;
+
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+}
+
 *,
 *::before,
 *::after {
@@ -64,6 +80,7 @@ body {
   line-height: 1.5;
   background-color: var(--bg);
   color: var(--text);
+  transition: background-color 360ms ease, color 360ms ease;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;

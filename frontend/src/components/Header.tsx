@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { formatWibTime } from "@/lib/dateline";
-import { useComfortState } from "./ComfortProvider";
+import { useComfortDispatch, useComfortState, type ThemeMode } from "./ComfortProvider";
 import styles from "./Header.module.css";
 
 const NAV_ITEMS = [
@@ -12,6 +12,19 @@ const NAV_ITEMS = [
   { href: "/penghematan", label: "Penghematan" },
   { href: "/akun", label: "Akun" },
 ] as const;
+
+const THEME_LABEL: Record<ThemeMode, string> = {
+  auto: "Auto",
+  light: "Terang",
+  dark: "Gelap",
+};
+
+function formatSimTime(minutes: number): string {
+  const wrapped = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+  const m = String(wrapped % 60).padStart(2, "0");
+  return `${h}.${m} WIB`;
+}
 
 function isActive(pathname: string, href: string): boolean {
   const current = pathname.replace(/\/+$/, "") || "/";
@@ -34,9 +47,11 @@ function getServerMinute(): number | null {
 
 export default function Header() {
   const pathname = usePathname();
-  const { city } = useComfortState();
+  const { city, themeMode, controls } = useComfortState();
+  const dispatch = useComfortDispatch();
   const minute = useSyncExternalStore(subscribeMinute, getMinute, getServerMinute);
   const wib = minute === null ? null : formatWibTime(minute * 60_000);
+  const isSimTime = controls.simulatedMinutes !== null;
 
   return (
     <header className={styles.header}>
@@ -83,14 +98,29 @@ export default function Header() {
           </ul>
         </nav>
 
-        <p className={styles.location}>
-          {city}
-          {wib ? (
-            <>
-              , <time dateTime={wib.iso}>{wib.text}</time>
-            </>
-          ) : null}
-        </p>
+        <div className={styles.rightMeta}>
+          <p className={styles.location}>
+            {city}
+            {isSimTime ? (
+              <>, {formatSimTime(controls.simulatedMinutes!)}</>
+            ) : wib ? (
+              <>
+                , <time dateTime={wib.iso}>{wib.text}</time>
+              </>
+            ) : null}
+          </p>
+
+          <button
+            type="button"
+            className={styles.themeToggle}
+            aria-label={`Mode tema: ${THEME_LABEL[themeMode]}. Klik untuk mengganti`}
+            title={`Tema: ${THEME_LABEL[themeMode]}`}
+            onClick={() => dispatch({ type: "theme/cycle" })}
+          >
+            <span className={styles.themeDot} data-mode={themeMode} aria-hidden="true" />
+            <span>{THEME_LABEL[themeMode]}</span>
+          </button>
+        </div>
       </div>
     </header>
   );
