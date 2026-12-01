@@ -19,6 +19,26 @@ const FEEDBACK_OPTIONS: readonly { rating: ComfortRating; label: string }[] = [
   { rating: "too_warm", label: "Terlalu panas" },
 ];
 
+const TIME_PRESETS: readonly { label: string; minutes: number }[] = [
+  { label: "Pagi", minutes: 8 * 60 },
+  { label: "Siang", minutes: 13 * 60 },
+  { label: "Senja", minutes: 17 * 60 + 30 },
+  { label: "Malam", minutes: 22 * 60 },
+];
+
+function formatMinutesHHMM(minutes: number): string {
+  const wrapped = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  const h = String(Math.floor(wrapped / 60)).padStart(2, "0");
+  const m = String(wrapped % 60).padStart(2, "0");
+  return `${h}.${m}`;
+}
+
+function currentWibMinutes(): number {
+  const d = new Date(Date.now() + 7 * 60 * 60 * 1000);
+  const raw = d.getUTCHours() * 60 + d.getUTCMinutes();
+  return Math.floor(raw / 15) * 15;
+}
+
 export default function Dashboard() {
   const { city, weather, controls, auth, feedbackVersion } = useComfortState();
   const dispatch = useComfortDispatch();
@@ -42,15 +62,20 @@ export default function Dashboard() {
 
   const tempDiff = controls.outdoorTemp - rec.setpoint;
   const isTurnOffSuggested = controls.power && rec.setpoint > controls.outdoorTemp;
+  const activeTimeMinutes = controls.simulatedMinutes ?? currentWibMinutes();
 
   let setpointStatusText = "AC dalam keadaan mati";
+  let statusTone: "cooling" | "warn" | "off" = "off";
   if (controls.power) {
     if (isTurnOffSuggested) {
       setpointStatusText = "Disarankan untuk tidak menyalakan AC";
+      statusTone = "warn";
     } else if (tempDiff > 0) {
       setpointStatusText = `${tempDiff}°C lebih sejuk dari udara luar`;
+      statusTone = "cooling";
     } else {
       setpointStatusText = "Setara dengan suhu udara luar";
+      statusTone = "cooling";
     }
     if (!isTurnOffSuggested && rec.personalBiasC !== 0) {
       setpointStatusText += " · dikalibrasi personal";
@@ -65,12 +90,14 @@ export default function Dashboard() {
           sunrise: weather.sunrise,
           sunset: weather.sunset,
           observedAt: weather.observedAt,
+          simulatedMinutes: controls.simulatedMinutes,
         }
       : {
           weatherCode: 0,
           isDay: true,
           sunrise: "05.30",
           sunset: "17.45",
+          simulatedMinutes: controls.simulatedMinutes,
         };
 
   async function handleFeedback(rating: ComfortRating) {
@@ -117,11 +144,15 @@ export default function Dashboard() {
 
         <div className={styles.dashboardGrid}>
           <section aria-labelledby="section-setpoint" className={styles.setpointCol}>
-            <h2 id="section-setpoint" className={styles.blockLabel}>
-              Setpoint
-            </h2>
+            <div className={styles.setpointHeadingRow}>
+              <h2 id="section-setpoint" className={styles.blockLabel}>
+                Setpoint
+              </h2>
+              <span className={styles.statusBeacon} data-tone={statusTone} aria-hidden="true" />
+            </div>
 
             <p
+              key={controls.power ? rec.setpoint : "off"}
               className={styles.setpointValue}
               data-off={controls.power ? undefined : ""}
             >
@@ -261,6 +292,44 @@ export default function Dashboard() {
             </div>
 
             <CelestialArc {...arcProps} />
+
+            {simMode ? (
+              <div className={styles.timeSimBox}>
+                <div className={styles.timeSimHeader}>
+                  <label htmlFor="sim-time-slider" className={styles.metricLabel}>
+                    Simulasi Jam
+                  </label>
+                  <span className={styles.timeSimReadout}>
+                    {formatMinutesHHMM(activeTimeMinutes)} WIB
+                  </span>
+                </div>
+                <input
+                  id="sim-time-slider"
+                  type="range"
+                  min={0}
+                  max={1425}
+                  step={15}
+                  value={activeTimeMinutes}
+                  onChange={(e) =>
+                    dispatch({ type: "time/set", minutes: Number(e.target.value) })
+                  }
+                  className={styles.timeSlider}
+                />
+                <div className={styles.presetRow}>
+                  {TIME_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      className={styles.presetBtn}
+                      data-active={controls.simulatedMinutes === preset.minutes ? "" : undefined}
+                      onClick={() => dispatch({ type: "time/set", minutes: preset.minutes })}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
 
             <div className={styles.metricRows}>
               <div className={styles.metricRow}>

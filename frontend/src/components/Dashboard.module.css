@@ -15,6 +15,32 @@
   flex-direction: column;
 }
 
+.setpointHeadingRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusBeacon {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: #94a3b8;
+  transition: background-color 200ms ease;
+}
+
+.statusBeacon[data-tone="cooling"] {
+  background-color: var(--accent);
+  box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55);
+  animation: beaconPulse 2.4s ease-out infinite;
+}
+
+.statusBeacon[data-tone="warn"] {
+  background-color: #f59e0b;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55);
+  animation: beaconPulse 2.4s ease-out infinite;
+}
+
 .blockLabel {
   font-size: 0.875rem;
   font-weight: 600;
@@ -29,6 +55,7 @@
   line-height: 0.95;
   letter-spacing: -0.04em;
   color: var(--text);
+  animation: setpointPop 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .setpointValue[data-off] {
@@ -157,6 +184,10 @@
   font-weight: 500;
 }
 
+:global(:root[data-theme="dark"]) .modelNote[data-warn] {
+  color: #fbbf24;
+}
+
 .feedbackSection {
   margin-top: 18px;
   padding-top: 16px;
@@ -276,6 +307,95 @@
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
+}
+
+.timeSimBox {
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--rule);
+}
+
+.timeSimHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.timeSimReadout {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.timeSlider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.presetRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.presetBtn {
+  min-height: 32px;
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.presetBtn:hover {
+  border-color: var(--rule-strong);
+  color: var(--text);
+}
+
+.presetBtn[data-active] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+@keyframes setpointPop {
+  from {
+    opacity: 0.65;
+    transform: translateY(3px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes beaconPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(59, 130, 246, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setpointValue,
+  .statusBeacon {
+    animation: none;
+  }
 }
 
 .citySelect {
