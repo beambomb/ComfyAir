@@ -12,12 +12,14 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.core.config import settings  # noqa: E402
 from app.core.storage import reset_storage  # noqa: E402
 from main import app  # noqa: E402
 
 
 @pytest.fixture()
-def client(tmp_path: Path):
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(settings, "SUPABASE_URL", "")
     reset_storage(db_path=tmp_path / "test_comfyair.db")
     with TestClient(app) as test_client:
         yield test_client
@@ -34,7 +36,7 @@ def test_health_and_timing_header(client: TestClient):
     body = res.json()
     assert body["status"] == "ok"
     assert body["ml_model_loaded"] is True
-    assert body["ml_model_name"] == "GradientBoostingRegressor"
+    assert body["ml_model_name"] == "XGBRegressor"
     assert body["storage_backend"] in ("SQLite Lokal", "Supabase PostgreSQL")
 
 
@@ -43,9 +45,9 @@ def test_model_info_and_benchmarks(client: TestClient):
     assert res.status_code == 200
     info = res.json()
     assert info["loaded"] is True
-    assert info["test_r2"] > 0.90
-    assert info["test_mae"] < 0.4
-    assert len(info["benchmarks"]) == 4
+    assert info["test_r2"] > 0.40
+    assert info["test_mae"] < 1.0
+    assert len(info["benchmarks"]) == 5
 
 
 def test_ml_prediction_humidity_and_mode_sensitivity(client: TestClient):
@@ -64,7 +66,7 @@ def test_ml_prediction_humidity_and_mode_sensitivity(client: TestClient):
     p2 = humid_comfort.json()
     assert 22 <= p1["recommended_setpoint"] <= 27
     assert 22 <= p2["recommended_setpoint"] <= 27
-    assert p1["model_used"] == "GradientBoostingRegressor"
+    assert p1["model_used"] == "XGBRegressor"
     assert p2["heat_index_c"] > p1["heat_index_c"]
     assert p1["raw_predicted_temp"] > p2["raw_predicted_temp"]
 

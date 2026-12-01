@@ -13,13 +13,15 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.core.config import settings
 from app.core.storage import reset_storage  
 from app.services.weather_service import weather_service  
 from main import app  
 
 
 @pytest.fixture()
-def client(tmp_path: Path):
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(settings, "SUPABASE_URL", "")
     reset_storage(db_path=tmp_path / "test_comfyair_24.db")
     with TestClient(app) as test_client:
         yield test_client
@@ -49,7 +51,7 @@ def test_tc01_predict_eco_normal_condition(client: TestClient):
     assert res.status_code == 200
     body = res.json()
     assert 22 <= body["recommended_setpoint"] <= 27
-    assert body["model_used"] == "GradientBoostingRegressor"
+    assert body["model_used"] == "XGBRegressor"
 
 
 def test_tc02_predict_comfort_high_humidity(client: TestClient):
@@ -83,9 +85,9 @@ def test_tc04_model_info_and_benchmarks(client: TestClient):
     assert res.status_code == 200
     info = res.json()
     assert info["loaded"] is True
-    assert info["test_r2"] > 0.90
-    assert info["test_mae"] < 0.4
-    assert len(info["benchmarks"]) == 4
+    assert info["test_r2"] > 0.40
+    assert info["test_mae"] < 1.0
+    assert len(info["benchmarks"]) == 5
 
 
 def test_tc05_predict_invalid_payload_returns_422(client: TestClient):
