@@ -1,25 +1,48 @@
 .arcCard {
   position: relative;
   overflow: hidden;
-  padding: 14px 16px 12px;
+  padding: 16px 18px 13px;
   margin-bottom: 14px;
-  border-radius: 8px;
-  border: 1px solid var(--rule);
-  background: linear-gradient(180deg, #fffdf7 0%, #ffffff 100%);
-  transition: background 240ms ease, border-color 240ms ease;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: linear-gradient(175deg, #e0f2fe 0%, #f8fafc 70%, #ffffff 100%);
+  transition: background 450ms ease, border-color 450ms ease, box-shadow 450ms ease;
+}
+
+.arcCard[data-phase="dawn"] {
+  background: linear-gradient(175deg, #dbeafe 0%, #fde68a 55%, #fff7ed 100%);
+  border-color: #fed7aa;
 }
 
 .arcCard[data-phase="dusk"] {
-  background: linear-gradient(180deg, #fff6ed 0%, #ffffff 100%);
-  border-color: #f4d8b8;
+  background: linear-gradient(175deg, #fed7aa 0%, #fecdd3 52%, #fff1f2 100%);
+  border-color: #fdba74;
 }
 
 .arcCard[data-phase="night"] {
-  background: linear-gradient(180deg, #f3f6ff 0%, #fafbff 100%);
-  border-color: #dbe3f7;
+  background: linear-gradient(175deg, #0f172a 0%, #1e1b4b 58%, #1e293b 100%);
+  border-color: #312e81;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:global(:root[data-theme="dark"]) .arcCard[data-phase="day"] {
+  background: linear-gradient(175deg, #0c2340 0%, #13315c 68%, #162033 100%);
+  border-color: #1e3a5f;
+}
+
+:global(:root[data-theme="dark"]) .arcCard[data-phase="dawn"] {
+  background: linear-gradient(175deg, #1e293b 0%, #432818 58%, #1f2937 100%);
+  border-color: #7c2d12;
+}
+
+:global(:root[data-theme="dark"]) .arcCard[data-phase="dusk"] {
+  background: linear-gradient(175deg, #3b1d2a 0%, #4a2040 52%, #162033 100%);
+  border-color: #831843;
 }
 
 .topRow {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -30,68 +53,118 @@
 .conditionBadge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--text);
+  color: #0f172a;
+}
+
+.arcCard[data-phase="night"] .conditionBadge,
+:global(:root[data-theme="dark"]) .conditionBadge {
+  color: #f8fafc;
 }
 
 .phaseDot {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background-color: #eab308;
+  background-color: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
 }
 
 .arcCard[data-phase="dusk"] .phaseDot {
   background-color: #f97316;
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.7);
 }
 
 .arcCard[data-phase="night"] .phaseDot {
-  background-color: #4f46e5;
+  background-color: #a5b4fc;
+  box-shadow: 0 0 10px rgba(165, 180, 252, 0.85);
 }
 
 .timeText {
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
+  color: #475569;
+}
+
+.arcCard[data-phase="night"] .timeText,
+:global(:root[data-theme="dark"]) .timeText {
+  color: #cbd5e1;
 }
 
 .svgWrap {
+  position: relative;
+  z-index: 1;
   width: 100%;
   display: block;
+}
+
+.celestialBody {
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sunHalo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: haloPulse 3.6s ease-in-out infinite;
 }
 
 .sunRays {
   transform-box: fill-box;
   transform-origin: center;
-  animation: sunRotate 28s linear infinite;
+  animation: sunRotate 26s linear infinite;
+}
+
+.moonHalo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: haloPulse 4.2s ease-in-out infinite;
+}
+
+.cloudDriftSlow {
+  animation: cloudFloatSlow 18s ease-in-out infinite alternate;
+}
+
+.cloudDriftFast {
+  animation: cloudFloatFast 13s ease-in-out infinite alternate;
 }
 
 .starPulse {
-  animation: starTwinkle 3.2s ease-in-out infinite;
+  animation: starTwinkle 2.8s ease-in-out infinite;
 }
 
 .starPulseDelay {
-  animation: starTwinkle 3.2s ease-in-out 1.4s infinite;
+  animation: starTwinkle 3.4s ease-in-out 1.3s infinite;
+}
+
+.shootingStar {
+  animation: shootAcross 6.5s ease-out infinite;
 }
 
 .rainDrop {
-  animation: rainFall 1.3s linear infinite;
+  animation: rainFall 1.1s linear infinite;
 }
 
 .rainDropDelay {
-  animation: rainFall 1.3s linear 0.65s infinite;
+  animation: rainFall 1.1s linear 0.55s infinite;
 }
 
 .horizonRow {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-top: 2px;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
+  color: #475569;
+}
+
+.arcCard[data-phase="night"] .horizonRow,
+:global(:root[data-theme="dark"]) .horizonRow {
+  color: #94a3b8;
 }
 
 @keyframes sunRotate {
@@ -103,36 +176,91 @@
   }
 }
 
+@keyframes haloPulse {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.85;
+  }
+}
+
+@keyframes cloudFloatSlow {
+  from {
+    transform: translateX(-8px);
+  }
+  to {
+    transform: translateX(12px);
+  }
+}
+
+@keyframes cloudFloatFast {
+  from {
+    transform: translateX(10px);
+  }
+  to {
+    transform: translateX(-12px);
+  }
+}
+
 @keyframes starTwinkle {
   0%,
   100% {
-    opacity: 0.25;
+    opacity: 0.2;
   }
   50% {
+    opacity: 0.95;
+  }
+}
+
+@keyframes shootAcross {
+  0%,
+  72% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  78% {
     opacity: 0.9;
+  }
+  92% {
+    transform: translate(-54px, 26px);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
 @keyframes rainFall {
   0% {
-    transform: translateY(-4px);
+    transform: translateY(-5px);
     opacity: 0;
   }
-  30% {
-    opacity: 0.75;
+  25% {
+    opacity: 0.85;
   }
   100% {
-    transform: translateY(12px);
+    transform: translateY(15px);
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .celestialBody,
+  .sunHalo,
   .sunRays,
+  .moonHalo,
+  .cloudDriftSlow,
+  .cloudDriftFast,
   .starPulse,
   .starPulseDelay,
+  .shootingStar,
   .rainDrop,
   .rainDropDelay {
     animation: none;
+    transition: none;
   }
 }
