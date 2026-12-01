@@ -51,6 +51,10 @@ class WeatherService:
             "timezone": city["timezone"],
             "temp": 30.0,
             "humidity": 75.0,
+            "weather_code": 0,
+            "is_day": 6 <= now_wib.hour < 18,
+            "sunrise": "05.30",
+            "sunset": "17.45",
             "observed_at": now_wib.strftime("%H.%M"),
             "source": "sample",
             "upstream_latency_ms": None,
@@ -70,7 +74,8 @@ class WeatherService:
         url = (
             "https://api.open-meteo.com/v1/forecast"
             f"?latitude={city['latitude']}&longitude={city['longitude']}"
-            "&current=temperature_2m,relative_humidity_2m&timezone=Asia%2FJakarta"
+            "&current=temperature_2m,relative_humidity_2m,weather_code,is_day"
+            "&daily=sunrise,sunset&forecast_days=1&timezone=auto"
         )
         start = time.perf_counter()
         try:
@@ -81,9 +86,16 @@ class WeatherService:
             latency_ms = round((time.perf_counter() - start) * 1000.0, 1)
 
             current = data["current"]
+            daily = data.get("daily") or {}
             temp = float(current["temperature_2m"])
             humidity = float(current["relative_humidity_2m"])
+            weather_code = int(current.get("weather_code", 0))
+            is_day = bool(current.get("is_day", 1))
             observed_at = str(current["time"])[11:16].replace(":", ".")
+            sunrise_list = daily.get("sunrise") or []
+            sunset_list = daily.get("sunset") or []
+            sunrise = str(sunrise_list[0])[11:16].replace(":", ".") if sunrise_list else "05.30"
+            sunset = str(sunset_list[0])[11:16].replace(":", ".") if sunset_list else "17.45"
 
             snapshot = {
                 "city": city["name"],
@@ -92,6 +104,10 @@ class WeatherService:
                 "timezone": city["timezone"],
                 "temp": temp,
                 "humidity": humidity,
+                "weather_code": weather_code,
+                "is_day": is_day,
+                "sunrise": sunrise,
+                "sunset": sunset,
                 "observed_at": observed_at,
                 "source": "open-meteo",
                 "upstream_latency_ms": latency_ms,

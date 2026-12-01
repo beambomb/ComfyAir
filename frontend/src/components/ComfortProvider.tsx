@@ -38,6 +38,10 @@ export type WeatherState =
       city: string;
       temp: number;
       humidity: number;
+      weatherCode: number;
+      isDay: boolean;
+      sunrise: string;
+      sunset: string;
       observedAt: string;
     }
   | { status: "sample" };
@@ -77,6 +81,10 @@ export type ComfortAction =
       city: string;
       temp: number;
       humidity: number;
+      weatherCode: number;
+      isDay: boolean;
+      sunrise: string;
+      sunset: string;
       observedAt: string;
     }
   | { type: "weather/sample" }
@@ -148,6 +156,10 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
         city: action.city,
         temp: action.temp,
         humidity: action.humidity,
+        weatherCode: action.weatherCode,
+        isDay: action.isDay,
+        sunrise: action.sunrise,
+        sunset: action.sunset,
         observedAt: action.observedAt,
       };
       if (controls.touched) return { ...state, weather };
@@ -259,6 +271,10 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
           city: res.city,
           temp: res.temp,
           humidity: res.humidity,
+          weatherCode: res.weather_code ?? 0,
+          isDay: res.is_day ?? true,
+          sunrise: res.sunrise ?? "05.30",
+          sunset: res.sunset ?? "17.45",
           observedAt: res.observed_at,
         });
       })
@@ -272,6 +288,10 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
               city: snap.city,
               temp: snap.temp,
               humidity: snap.humidity,
+              weatherCode: snap.weatherCode,
+              isDay: snap.isDay,
+              sunrise: snap.sunrise,
+              sunset: snap.sunset,
               observedAt: snap.observedAt,
             });
           })

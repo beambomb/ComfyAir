@@ -126,6 +126,10 @@ export type BackendWeatherResponse = {
   city: string;
   temp: number;
   humidity: number;
+  weather_code?: number;
+  is_day?: boolean;
+  sunrise?: string;
+  sunset?: string;
   observed_at: string;
   source: string;
   upstream_latency_ms: number | null;
