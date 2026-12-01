@@ -3,16 +3,30 @@
 import math
 from typing import List
 
-MODE_ENCODING = {"ECO": 0, "SLEEP": 1, "COMFORT": 2}
+MODE_ADJUSTMENTS = {"ECO": 1.5, "SLEEP": 0.5, "COMFORT": -0.5}
 
+# Exact 14-feature order expected by comfyair_model_xgb.pkl (NO_RH Tropical ASHRAE II).
 FEATURE_NAMES = [
     "outdoor_temp",
-    "humidity",
-    "hour",
-    "mode_encoded",
-    "heat_index_c",
-    "ac_power_pk",
+    "temp_anomaly_c",
+    "cooling_degree_c",
+    "temp_squared",
+    "air_velocity",
+    "clo",
+    "met",
+    "climate_Tropical monsoon",
+    "climate_Tropical rainforest",
+    "climate_Tropical wet savanna",
+    "season_Autumn",
+    "season_Spring",
+    "season_Summer",
+    "season_Winter",
 ]
+
+# Tropical indoor baseline medians from clean ASHRAE II dataset.
+DEFAULT_AIR_VELOCITY = 0.12
+DEFAULT_CLO = 0.56
+DEFAULT_MET = 1.15
 
 
 def compute_heat_index_c(temp_c: float, humidity: float) -> float:
@@ -44,22 +58,30 @@ def compute_heat_index_c(temp_c: float, humidity: float) -> float:
 
 def build_feature_vector(
     outdoor_temp: float,
-    humidity: float,
-    hour: int,
-    mode: str,
-    ac_power_pk: float = 1.0,
+    air_velocity: float = DEFAULT_AIR_VELOCITY,
+    clo: float = DEFAULT_CLO,
+    met: float = DEFAULT_MET,
 ) -> List[float]:
-    """Build ordered ML feature vector aligned between training and inference."""
-    mode_code = float(MODE_ENCODING.get(mode, 1))
-    clamped_hour = float(max(0, min(23, int(hour))))
-    heat_index = compute_heat_index_c(outdoor_temp, humidity)
+    """Build ordered 14-feature vector aligned with the NO_RH XGBoost model."""
+    ot = float(outdoor_temp)
+    temp_anomaly = round(ot - 26.0, 2)
+    cooling_degree = round(max(0.0, ot - 24.0), 2)
+    temp_squared = round(ot * ot, 2)
     return [
-        float(outdoor_temp),
-        float(humidity),
-        clamped_hour,
-        mode_code,
-        heat_index,
-        float(ac_power_pk),
+        ot,
+        temp_anomaly,
+        cooling_degree,
+        temp_squared,
+        float(air_velocity),
+        float(clo),
+        float(met),
+        1.0,  # climate_Tropical monsoon (Indonesia context)
+        0.0,  # climate_Tropical rainforest
+        0.0,  # climate_Tropical wet savanna
+        0.0,  # season_Autumn
+        0.0,  # season_Spring
+        1.0,  # season_Summer (tropical warm baseline)
+        0.0,  # season_Winter
     ]
 
 
