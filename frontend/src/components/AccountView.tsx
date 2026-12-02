@@ -195,41 +195,6 @@ export default function AccountView() {
               </dl>
             </div>
           </div>
-
-          {modelInfo && modelInfo.benchmarks.length > 0 ? (
-            <div className={styles.benchmarkBlock}>
-              <h3 className={styles.benchmarkTitle}>Perbandingan Model ML</h3>
-              <div className={styles.tableWrap}>
-                <table className={styles.table}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Model</th>
-                      <th scope="col">CV R²</th>
-                      <th scope="col">Test R²</th>
-                      <th scope="col">MAE (°C)</th>
-                      <th scope="col">RMSE (°C)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {modelInfo.benchmarks.map((row) => {
-                      const active = row.model_name === modelInfo.model_name;
-                      return (
-                        <tr key={row.model_name}>
-                          <td className={active ? styles.winnerCell : undefined}>
-                            {row.model_name}
-                          </td>
-                          <td>{row.cv_r2_mean.toFixed(4)}</td>
-                          <td>{row.test_r2.toFixed(4)}</td>
-                          <td>{row.test_mae.toFixed(4)}</td>
-                          <td>{row.test_rmse.toFixed(4)}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          ) : null}
         </section>
       </div>
     </main>

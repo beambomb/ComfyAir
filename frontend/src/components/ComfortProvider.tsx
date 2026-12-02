@@ -83,6 +83,8 @@ export type ComfortState = {
   controls: Controls;
   recommendation: Recommendation;
   apiLink: ApiLink;
+  predicting: boolean;
+  savedPrefs: { acPowerKw: number; tariffPerKwh: number; city: string };
   health: HealthInfo | null;
   backendOffline: boolean;
   themeMode: ThemeMode;
@@ -109,7 +111,9 @@ export type ComfortAction =
   | { type: "weather/sample" }
   | { type: "weather/reset" }
   | { type: "temp/step"; delta: 1 | -1 }
+  | { type: "temp/set"; value: number }
   | { type: "humidity/step"; delta: 5 | -5 }
+  | { type: "humidity/set"; value: number }
   | { type: "time/set"; minutes: number | null }
   | { type: "theme/set"; mode: ThemeMode }
   | { type: "theme/cycle" }
@@ -123,7 +127,9 @@ export type ComfortAction =
   | { type: "auth/ready" }
   | { type: "ws/set"; connected: boolean }
   | { type: "feedback/bump" }
+  | { type: "prediction/pending" }
   | { type: "recommendation/set"; recommendation: Recommendation; apiLink: ApiLink }
+  | { type: "prefs/synced"; acPowerKw?: number; tariffPerKwh?: number; city?: string }
   | { type: "health/set"; health: HealthInfo | null; offline: boolean };
 
 const initialState: ComfortState = {
@@ -143,6 +149,12 @@ const initialState: ComfortState = {
   },
   recommendation: localRecommendation(OUTDOOR.sample, DEFAULT_MODE, HUMIDITY.sample),
   apiLink: "unknown",
+  predicting: false,
+  savedPrefs: {
+    acPowerKw: ENERGY.acPowerKw,
+    tariffPerKwh: ENERGY.tariffPerKwh,
+    city: DEFAULT_CITY,
+  },
   health: null,
   backendOffline: false,
   themeMode: "auto",
@@ -242,12 +254,30 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
           touched: true,
         },
       };
+    case "temp/set":
+      return {
+        ...state,
+        controls: {
+          ...controls,
+          outdoorTemp: clampOutdoor(action.value),
+          touched: true,
+        },
+      };
     case "humidity/step":
       return {
         ...state,
         controls: {
           ...controls,
           humidity: clampTo(controls.humidity + action.delta, HUMIDITY),
+          touched: true,
+        },
+      };
+    case "humidity/set":
+      return {
+        ...state,
+        controls: {
+          ...controls,
+          humidity: snapHumidity(action.value),
           touched: true,
         },
       };
@@ -297,6 +327,11 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
     case "auth/logout":
       return {
         ...state,
+        savedPrefs: {
+          acPowerKw: ENERGY.acPowerKw,
+          tariffPerKwh: ENERGY.tariffPerKwh,
+          city: DEFAULT_CITY,
+        },
         auth: {
           status: "guest",
           ready: true,
@@ -315,11 +350,23 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
       return { ...state, wsConnected: action.connected };
     case "feedback/bump":
       return { ...state, feedbackVersion: state.feedbackVersion + 1 };
+    case "prediction/pending":
+      return { ...state, predicting: true };
     case "recommendation/set":
       return {
         ...state,
+        predicting: false,
         recommendation: action.recommendation,
         apiLink: action.apiLink,
+      };
+    case "prefs/synced":
+      return {
+        ...state,
+        savedPrefs: {
+          acPowerKw: action.acPowerKw ?? state.savedPrefs.acPowerKw,
+          tariffPerKwh: action.tariffPerKwh ?? state.savedPrefs.tariffPerKwh,
+          city: action.city ?? state.savedPrefs.city,
+        },
       };
     case "health/set":
       return {
@@ -403,6 +450,12 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
           dispatch({ type: "acPower/set", value: pkToKw(pref.ac_power_pk) });
           dispatch({ type: "tariff/set", value: pref.electricity_rate_per_kwh });
           if (pref.preferred_city) dispatch({ type: "city/set", city: pref.preferred_city });
+          dispatch({
+            type: "prefs/synced",
+            acPowerKw: pkToKw(pref.ac_power_pk),
+            tariffPerKwh: pref.electricity_rate_per_kwh,
+            city: pref.preferred_city || DEFAULT_CITY,
+          });
         };
 
         try {
@@ -486,6 +539,7 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
+      dispatch({ type: "prediction/pending" });
       fetchPrediction(
         {
           outdoor_temp: state.controls.outdoorTemp,

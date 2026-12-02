@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   resetComfortFeedback,
+  savePreferences,
   submitComfortFeedback,
   type ComfortRating,
 } from "@/lib/api";
@@ -46,12 +47,20 @@ export default function Dashboard() {
     auth,
     recommendation: rec,
     apiLink: link,
+    predicting,
   } = useComfortState();
   const dispatch = useComfortDispatch();
 
   const [fbBusy, setFbBusy] = useState(false);
-  const [fbNote, setFbNote] = useState<string | null>(null);
+  const [lastRating, setLastRating] = useState<ComfortRating | null>(null);
+  const [fbNotice, setFbNotice] = useState<{ text: string; tone: "ok" | "error" } | null>(null);
   const [simMode, setSimMode] = useState(false);
+
+  useEffect(() => {
+    if (!fbNotice) return;
+    const id = window.setTimeout(() => setFbNotice(null), 4000);
+    return () => window.clearTimeout(id);
+  }, [fbNotice]);
 
   const atMinTemp = controls.outdoorTemp <= OUTDOOR.min;
   const atMaxTemp = controls.outdoorTemp >= OUTDOOR.max;
@@ -100,9 +109,9 @@ export default function Dashboard() {
 
   async function handleFeedback(rating: ComfortRating) {
     setFbBusy(true);
-    setFbNote(null);
+    setFbNotice(null);
     try {
-      await submitComfortFeedback(
+      const res = await submitComfortFeedback(
         {
           outdoor_temp: controls.outdoorTemp,
           humidity: controls.humidity,
@@ -112,10 +121,15 @@ export default function Dashboard() {
         },
         auth.accessToken,
       );
+      setLastRating(rating);
       dispatch({ type: "feedback/bump" });
-      setFbNote("Preferensi dicatat");
+      const biasTxt =
+        res.personal_bias_c === 0
+          ? "Preferensi dicatat"
+          : `Preferensi dicatat (kalibrasi ${res.personal_bias_c > 0 ? "+" : ""}${res.personal_bias_c}°C)`;
+      setFbNotice({ text: biasTxt, tone: "ok" });
     } catch {
-      setFbNote("Perlu koneksi API untuk kalibrasi");
+      setFbNotice({ text: "Perlu koneksi API untuk kalibrasi", tone: "error" });
     } finally {
       setFbBusy(false);
     }
@@ -123,15 +137,26 @@ export default function Dashboard() {
 
   async function handleResetCalibration() {
     setFbBusy(true);
-    setFbNote(null);
+    setFbNotice(null);
     try {
       await resetComfortFeedback(auth.accessToken);
+      setLastRating(null);
       dispatch({ type: "feedback/bump" });
-      setFbNote("Kalibrasi direset");
+      setFbNotice({ text: "Kalibrasi direset ke bawaan", tone: "ok" });
     } catch {
-      setFbNote("Gagal mereset kalibrasi");
+      setFbNotice({ text: "Gagal mereset kalibrasi", tone: "error" });
     } finally {
       setFbBusy(false);
+    }
+  }
+
+  function handleCityChange(nextCity: string) {
+    dispatch({ type: "city/set", city: nextCity });
+    setSimMode(false);
+    if (auth.accessToken) {
+      void savePreferences(auth.accessToken, { preferred_city: nextCity })
+        .then(() => dispatch({ type: "prefs/synced", city: nextCity }))
+        .catch(() => {});
     }
   }
 
@@ -147,6 +172,9 @@ export default function Dashboard() {
                 Setpoint
               </h2>
               <span className={styles.statusBeacon} data-tone={statusTone} aria-hidden="true" />
+              {controls.power && (predicting || weather.status === "loading") ? (
+                <span className={styles.updatingTag}>Memperbarui...</span>
+              ) : null}
             </div>
 
             <p
@@ -159,7 +187,10 @@ export default function Dashboard() {
             </p>
 
             <div className={styles.controlRow}>
-              <fieldset className={styles.modeField}>
+              <fieldset
+                className={styles.modeField}
+                data-off={controls.power ? undefined : ""}
+              >
                 <legend className="visually-hidden">Mode</legend>
                 <div role="radiogroup" aria-label="Mode" className={styles.segmented}>
                   {MODES.map((m) => (
@@ -221,6 +252,7 @@ export default function Dashboard() {
                       key={opt.rating}
                       type="button"
                       className={styles.feedbackBtn}
+                      data-active={lastRating === opt.rating ? "" : undefined}
                       disabled={fbBusy}
                       onClick={() => handleFeedback(opt.rating)}
                     >
@@ -229,7 +261,11 @@ export default function Dashboard() {
                   ))}
                 </div>
 
-                {fbNote ? <p className={styles.feedbackNote}>{fbNote}</p> : null}
+                {fbNotice ? (
+                  <p className={styles.feedbackNote} data-tone={fbNotice.tone}>
+                    {fbNotice.text}
+                  </p>
+                ) : null}
               </div>
             ) : null}
 
@@ -275,10 +311,7 @@ export default function Dashboard() {
                   aria-label="Pilih kota"
                   className={styles.citySelect}
                   value={city}
-                  onChange={(e) => {
-                    dispatch({ type: "city/set", city: e.target.value });
-                    setSimMode(false);
-                  }}
+                  onChange={(e) => handleCityChange(e.target.value)}
                 >
                   {cities.map((c) => (
                     <option key={c.name} value={c.name}>
@@ -338,29 +371,43 @@ export default function Dashboard() {
                   <output className={styles.metricValue}>{controls.outdoorTemp}°C</output>
                 </div>
                 {simMode ? (
-                  <div className={styles.stepper} role="group" aria-labelledby="label-sim-temp">
-                    <button
-                      type="button"
-                      className={styles.stepButton}
-                      aria-label="Turunkan suhu luar 1 derajat"
-                      aria-disabled={atMinTemp}
-                      onClick={() => {
-                        if (!atMinTemp) dispatch({ type: "temp/step", delta: -1 });
-                      }}
-                    >
-                      −
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.stepButton}
-                      aria-label="Naikkan suhu luar 1 derajat"
-                      aria-disabled={atMaxTemp}
-                      onClick={() => {
-                        if (!atMaxTemp) dispatch({ type: "temp/step", delta: 1 });
-                      }}
-                    >
-                      +
-                    </button>
+                  <div className={styles.simMetricControls}>
+                    <input
+                      type="range"
+                      aria-label="Geser simulasi suhu luar"
+                      min={OUTDOOR.min}
+                      max={OUTDOOR.max}
+                      step={OUTDOOR.step}
+                      value={controls.outdoorTemp}
+                      onChange={(e) =>
+                        dispatch({ type: "temp/set", value: Number(e.target.value) })
+                      }
+                      className={styles.simInlineSlider}
+                    />
+                    <div className={styles.stepper} role="group" aria-labelledby="label-sim-temp">
+                      <button
+                        type="button"
+                        className={styles.stepButton}
+                        aria-label="Turunkan suhu luar 1 derajat"
+                        aria-disabled={atMinTemp}
+                        onClick={() => {
+                          if (!atMinTemp) dispatch({ type: "temp/step", delta: -1 });
+                        }}
+                      >
+                        −
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.stepButton}
+                        aria-label="Naikkan suhu luar 1 derajat"
+                        aria-disabled={atMaxTemp}
+                        onClick={() => {
+                          if (!atMaxTemp) dispatch({ type: "temp/step", delta: 1 });
+                        }}
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <span className={styles.liveSource}>
@@ -381,33 +428,47 @@ export default function Dashboard() {
                   <output className={styles.metricValue}>{controls.humidity}%</output>
                 </div>
                 {simMode ? (
-                  <div
-                    className={styles.stepper}
-                    role="group"
-                    aria-labelledby="label-sim-humidity"
-                  >
-                    <button
-                      type="button"
-                      className={styles.stepButton}
-                      aria-label="Turunkan kelembapan 5 persen"
-                      aria-disabled={atMinHum}
-                      onClick={() => {
-                        if (!atMinHum) dispatch({ type: "humidity/step", delta: -5 });
-                      }}
+                  <div className={styles.simMetricControls}>
+                    <input
+                      type="range"
+                      aria-label="Geser simulasi kelembapan"
+                      min={HUMIDITY.min}
+                      max={HUMIDITY.max}
+                      step={HUMIDITY.step}
+                      value={controls.humidity}
+                      onChange={(e) =>
+                        dispatch({ type: "humidity/set", value: Number(e.target.value) })
+                      }
+                      className={styles.simInlineSlider}
+                    />
+                    <div
+                      className={styles.stepper}
+                      role="group"
+                      aria-labelledby="label-sim-humidity"
                     >
-                      −
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.stepButton}
-                      aria-label="Naikkan kelembapan 5 persen"
-                      aria-disabled={atMaxHum}
-                      onClick={() => {
-                        if (!atMaxHum) dispatch({ type: "humidity/step", delta: 5 });
-                      }}
-                    >
-                      +
-                    </button>
+                      <button
+                        type="button"
+                        className={styles.stepButton}
+                        aria-label="Turunkan kelembapan 5 persen"
+                        aria-disabled={atMinHum}
+                        onClick={() => {
+                          if (!atMinHum) dispatch({ type: "humidity/step", delta: -5 });
+                        }}
+                      >
+                        −
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.stepButton}
+                        aria-label="Naikkan kelembapan 5 persen"
+                        aria-disabled={atMaxHum}
+                        onClick={() => {
+                          if (!atMaxHum) dispatch({ type: "humidity/step", delta: 5 });
+                        }}
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <span className={styles.liveSource}>Indeks panas {rec.heatIndexC}°C</span>

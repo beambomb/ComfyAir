@@ -21,6 +21,12 @@
   gap: 8px;
 }
 
+.updatingTag {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
 .statusBeacon {
   width: 8px;
   height: 8px;
@@ -84,6 +90,11 @@
   border: 0;
   flex: 1 1 220px;
   min-width: 0;
+  transition: opacity 140ms ease;
+}
+
+.modeField[data-off] {
+  opacity: 0.55;
 }
 
 .segmented {
@@ -231,6 +242,12 @@
   background-color: var(--surface-hover);
 }
 
+.feedbackBtn[data-active],
+.feedbackBtn[data-active]:hover:not(:disabled) {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
 .feedbackBtn:disabled {
   opacity: 0.6;
   cursor: wait;
@@ -241,6 +258,14 @@
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--accent);
+}
+
+.feedbackNote[data-tone="error"] {
+  color: #b91c1c;
+}
+
+:global(:root[data-theme="dark"]) .feedbackNote[data-tone="error"] {
+  color: #f87171;
 }
 
 .weatherHeader {
@@ -452,6 +477,18 @@
   color: var(--text);
 }
 
+.simMetricControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.simInlineSlider {
+  width: 112px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
 .stepper {
   display: inline-flex;
   align-items: center;
@@ -504,5 +541,9 @@
 @media (max-width: 479px) {
   .powerButton {
     width: 100%;
+  }
+
+  .simInlineSlider {
+    width: 78px;
   }
 }

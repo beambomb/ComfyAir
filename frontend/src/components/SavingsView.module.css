@@ -71,11 +71,27 @@
 
 .desc {
   margin-top: 10px;
-  margin-bottom: 28px;
+  margin-bottom: 8px;
   max-width: 68ch;
   font-size: 0.9375rem;
   line-height: 1.55;
   color: var(--text-secondary);
+}
+
+.targetContext {
+  margin-bottom: 24px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.inlineLink {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
 }
 
 .savingsGrid {
@@ -174,6 +190,11 @@
   cursor: pointer;
 }
 
+.secondaryBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .secondaryBtn:hover:not(:disabled) {
   background-color: var(--rule-strong);
   color: #ffffff;
@@ -183,6 +204,14 @@
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--accent);
+}
+
+.notice[data-tone="error"] {
+  color: #b91c1c;
+}
+
+:global(:root[data-theme="dark"]) .notice[data-tone="error"] {
+  color: #f87171;
 }
 
 .guestPrompt {
@@ -252,6 +281,50 @@
   color: var(--accent);
 }
 
+.compareBars {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.compareBarItem {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.compareBarHead {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.compareTrack {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--surface-muted);
+  overflow: hidden;
+}
+
+.compareFillMuted {
+  height: 100%;
+  border-radius: 4px;
+  background-color: var(--rule-strong);
+}
+
+.compareFillAccent {
+  height: 100%;
+  border-radius: 4px;
+  background-color: var(--accent);
+  transition: width 220ms ease;
+}
+
 /* History table */
 .historySection {
   margin-top: 40px;
@@ -259,11 +332,29 @@
   border-top: 1px solid var(--rule);
 }
 
+.historyHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
 .historyTitle {
   font-size: 1.0625rem;
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 12px;
+}
+
+.historyTotal {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.historyTotal strong {
+  color: var(--accent);
 }
 
 .emptyText {
@@ -324,6 +415,41 @@
 .deleteBtn:hover {
   color: var(--text);
   text-decoration: underline;
+}
+
+.confirmRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.confirmDeleteBtn,
+.cancelDeleteBtn {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirmDeleteBtn {
+  color: #b91c1c;
+}
+
+:global(:root[data-theme="dark"]) .confirmDeleteBtn {
+  color: #f87171;
+}
+
+.cancelDeleteBtn {
+  color: var(--text-secondary);
+}
+
+.confirmDeleteBtn:disabled,
+.cancelDeleteBtn:disabled {
+  opacity: 0.55;
+  cursor: wait;
 }
 
 @media (max-width: 767px) {

@@ -163,51 +163,6 @@
   color: var(--accent);
 }
 
-.benchmarkBlock {
-  margin-top: 32px;
-}
-
-.benchmarkTitle {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 10px;
-}
-
-.tableWrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.table th {
-  text-align: left;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  padding: 10px 14px 10px 0;
-  border-bottom: 1px solid var(--rule);
-  white-space: nowrap;
-}
-
-.table td {
-  padding: 10px 14px 10px 0;
-  border-bottom: 1px solid var(--rule);
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.winnerCell {
-  font-weight: 700;
-  color: var(--accent);
-}
-
 @media (max-width: 767px) {
   .pillarGrid {
     grid-template-columns: 1fr;
