@@ -57,3 +57,14 @@ def get_current_user(
             detail="Pengguna tidak ditemukan",
         )
     return user
+
+
+def require_admin(
+    user: dict[str, Any] = Depends(get_current_user),
+) -> dict[str, Any]:
+    if user.get("role") != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses khusus administrator",
+        )
+    return user

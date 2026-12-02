@@ -75,9 +75,15 @@
 
   .navList {
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .navList > li {
+    flex: 1 1 auto;
+    display: flex;
   }
 
   .navLink {
@@ -86,5 +92,11 @@
     justify-content: center;
     padding-inline: 4px;
     font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .navLink {
+    font-size: 0.8125rem;
   }
 }

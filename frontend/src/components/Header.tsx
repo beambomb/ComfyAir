@@ -26,8 +26,11 @@ export default function Header() {
     return null;
   }
 
+  const isAdmin = auth.status === "authenticated" && auth.user?.role === "admin";
+
   const navItems = [
     ...BASE_NAV_ITEMS,
+    ...(isAdmin ? [{ href: "/admin", label: "Admin" } as const] : []),
     auth.status === "authenticated"
       ? { href: "/akun", label: "Akun" }
       : { href: "/login", label: "Masuk" },

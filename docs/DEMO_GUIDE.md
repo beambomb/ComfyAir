@@ -3,10 +3,10 @@
 Panduan langkah demi langkah untuk menjalankan dan mendemonstrasikan seluruh fitur ComfyAir saat presentasi akhir Senior Project TI.
 
 ## Kredensial Akun Demo
-- **Email:** `demo@comfyair.id`
-- **Kata Sandi:** `comfyair123`
+- **Pengguna Demo (`user`):** `demo@comfyair.id` / `comfyair123`
+- **Admin Demo (`admin`):** `admin@comfyair.id` / `admin123`
 
-*(Akun ini otomatis tersedia pada basis data lokal; pengguna dapat masuk atau mendaftarkan akun baru melalui halaman `/login`.)*
+*(Kedua akun otomatis tersedia pada basis data lokal; pengguna dapat memilih salah satu di halaman `/login` atau mendaftarkan akun baru.)*
 
 ---
 
@@ -31,7 +31,7 @@ Panduan langkah demi langkah untuk menjalankan dan mendemonstrasikan seluruh fit
 ## Alur Demo Langsung (4 Menit)
 
 ### 1. Halaman Masuk (`/login`) & Dasbor (`/`) — Autentikasi, Pilar AI, Kalibrasi, & Jaringan
-1. Buka `http://localhost:3000/` saat belum masuk (otomatis diarahkan ke `/login`), lalu klik **Gunakan akun demo** untuk masuk sebagai `demo@comfyair.id` ke `/`.
+1. Buka `http://localhost:3000/` saat belum masuk (otomatis diarahkan ke `/login`), lalu pilih tombol **Pengguna Demo** (`demo@comfyair.id`) atau **Admin Demo** (`admin@comfyair.id`) untuk masuk ke `/`.
 2. Tunjukkan angka **Setpoint** hasil prediksi model ML (`XGBRegressor`) beserta baris info `Indeks panas ...°C`.
 3. Ganti kota pada pemilih **Cuaca** (misal `Yogyakarta` -> `Jakarta`) dan perhatikan data suhu/kelembapan diambil dari endpoint server `/api/v1/weather` dan langsung memperbarui prediksi ML.
 4. Ubah mode (`Hemat`, `Tidur`, `Nyaman`) atau geser tombol `−` / `+` pada suhu & kelembapan untuk memperlihatkan perubahan *setpoint* secara adaptif, lalu tekan `Reset` untuk kembali ke cuaca *live*.
@@ -48,3 +48,7 @@ Panduan langkah demi langkah untuk menjalankan dan mendemonstrasikan seluruh fit
    - IP Klien & *Backend* penyimpanan (`Supabase PostgreSQL` / `SQLite Lokal`)
    - Kalibrasi ML personal & status model ML aktif (`XGBRegressor`, CV R² `0,4594`, MAE `0,8751°C`)
 3. Kembali ke `/penghematan` dan tekan **Catat penghematan** untuk menyimpan log ke tabel `energy_saving_logs`, lalu buktikan data muncul pada **Riwayat Penghematan** dan bertahan setelah *refresh* browser.
+
+### 4. Panel Admin (`/admin`) — Monitoring Log & Manajemen Pengguna (Role `admin`)
+1. Masuk menggunakan tombol **Admin Demo** (`admin@comfyair.id`) pada `/login` sehingga tab **Admin** muncul pada navigasi.
+2. Buka `/admin` untuk melihat daftar seluruh akun terdaftar (`Daftar Pengguna`), memfilter **Log Penghematan Pengguna** milik pengguna lain (`Semua pengguna lain` atau per akun tertentu), serta menghapus akun pengguna lain melalui konfirmasi *inline* `Yakin` / `Batal`.

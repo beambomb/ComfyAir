@@ -123,6 +123,32 @@ export type SavingsLogItem = {
   created_at: string;
 };
 
+export type AdminUserSummary = {
+  user_id: string;
+  name: string;
+  email: string;
+  role: string;
+  is_verified: boolean;
+  preferred_city: string;
+  ac_power_pk: number;
+  savings_log_count: number;
+  total_saved_idr: number;
+  created_at: string | null;
+};
+
+export type AdminSavingsLogItem = {
+  log_id: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  user_role: string;
+  log_date: string;
+  estimated_kwh_baseline: number;
+  estimated_kwh_optimized: number;
+  saved_cost_idr: number;
+  created_at: string;
+};
+
 export type BackendWeatherResponse = {
   city: string;
   temp: number;
@@ -365,6 +391,36 @@ export function createSavingsLog(
 
 export function deleteSavingsLog(token: string, logId: string): Promise<void> {
   return apiRequest(`/api/v1/savings/logs/${encodeURIComponent(logId)}`, {
+    method: "DELETE",
+    headers: authHeader(token),
+  });
+}
+
+export function fetchAdminUsers(token: string): Promise<AdminUserSummary[]> {
+  return apiRequest<AdminUserSummary[]>("/api/v1/admin/users", {
+    headers: authHeader(token),
+  });
+}
+
+export function fetchAdminSavingsLogs(
+  token: string,
+  options?: { period?: PeriodId; userId?: string; excludeSelf?: boolean },
+): Promise<AdminSavingsLogItem[]> {
+  const params = new URLSearchParams();
+  if (options?.period) params.set("period", options.period);
+  if (options?.userId) params.set("user_id", options.userId);
+  if (options?.excludeSelf) params.set("exclude_self", "true");
+  const qs = params.toString();
+  return apiRequest<AdminSavingsLogItem[]>(
+    `/api/v1/admin/savings/logs${qs ? `?${qs}` : ""}`,
+    {
+      headers: authHeader(token),
+    },
+  );
+}
+
+export function deleteAdminUser(token: string, userId: string): Promise<void> {
+  return apiRequest(`/api/v1/admin/users/${encodeURIComponent(userId)}`, {
     method: "DELETE",
     headers: authHeader(token),
   });

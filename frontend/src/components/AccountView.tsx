@@ -78,9 +78,16 @@ export default function AccountView() {
               Akun
             </h1>
             {auth.status === "authenticated" ? (
-              <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
-                Keluar
-              </button>
+              <div className={styles.headerActions}>
+                {auth.user?.role === "admin" ? (
+                  <Link href="/admin" className={styles.adminLinkBtn}>
+                    Panel Admin
+                  </Link>
+                ) : null}
+                <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
+                  Keluar
+                </button>
+              </div>
             ) : null}
           </div>
 
@@ -93,6 +100,10 @@ export default function AccountView() {
               <div className={styles.profileRow}>
                 <dt>Email</dt>
                 <dd>{auth.user.email}</dd>
+              </div>
+              <div className={styles.profileRow}>
+                <dt>Peran</dt>
+                <dd>{auth.user.role === "admin" ? "Administrator" : "Pengguna"}</dd>
               </div>
               <div className={styles.profileRow}>
                 <dt>Kota</dt>

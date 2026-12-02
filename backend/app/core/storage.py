@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -142,8 +143,21 @@ class ComfyAirStorage:
         conn.execute("PRAGMA foreign_keys = ON")
         return conn
 
+    _DEMO_ACCOUNTS: tuple[tuple[str, str, str, str], ...] = (
+        ("user", "Tim AB to Z", "demo@comfyair.id", "comfyair123"),
+        ("admin", "Admin ComfyAir", "admin@comfyair.id", "admin123"),
+    )
+
+    _DEFAULT_PREFS: dict[str, Any] = {
+        "ac_power_pk": 1.0,
+        "electricity_rate_per_kwh": 1444.70,
+        "default_temperature": 24,
+        "preferred_city": "Yogyakarta",
+    }
+
     def _init_sqlite(self) -> None:
         now = _now_iso()
+        seeded_accounts: list[tuple[str, str, str, str, str]] = []
         with self._connect() as conn:
             conn.executescript(_SQLITE_SCHEMA)
             for role_name, desc in (
@@ -155,61 +169,79 @@ class ComfyAirStorage:
                 ).fetchone()
                 if existing is None:
                     conn.execute(
-                        "INSERT INTO roles (role_id, name, description) VALUES (?, ?, ?)",
+                        "INSERT OR IGNORE INTO roles (role_id, name, description) VALUES (?, ?, ?)",
                         (str(uuid.uuid4()), role_name, desc),
                     )
 
-            user_role = conn.execute(
-                "SELECT role_id FROM roles WHERE name = 'user'"
-            ).fetchone()
-            role_id = user_role["role_id"] if user_role else None
+            for role_name, name, email, password in self._DEMO_ACCOUNTS:
+                role_row = conn.execute(
+                    "SELECT role_id FROM roles WHERE name = ?", (role_name,)
+                ).fetchone()
+                role_id = role_row["role_id"] if role_row else None
 
-            demo = conn.execute(
-                "SELECT user_id FROM users WHERE email = ?", ("demo@comfyair.id",)
-            ).fetchone()
-            if demo is None:
-                demo_id = str(uuid.uuid4())
-                conn.execute(
-                    """
-                    INSERT INTO users (
-                        user_id, role_id, name, email, password_hash, is_verified, created_at, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, 1, ?, ?)
-                    """,
-                    (
-                        demo_id,
-                        role_id,
-                        "Tim AB to Z",
-                        "demo@comfyair.id",
-                        hash_password("comfyair123"),
-                        now,
-                        now,
-                    ),
-                )
-                self._seed_user_defaults(conn, demo_id, now)
-            else:
-                demo_id = demo["user_id"]
+                existing_user = conn.execute(
+                    "SELECT user_id FROM users WHERE email = ?", (email,)
+                ).fetchone()
+                if existing_user is None:
+                    uid = str(uuid.uuid4())
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO users (
+                            user_id, role_id, name, email, password_hash, is_verified, created_at, updated_at
+                        ) VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+                        """,
+                        (
+                            uid,
+                            role_id,
+                            name,
+                            email,
+                            hash_password(password),
+                            now,
+                            now,
+                        ),
+                    )
+                    row_after = conn.execute(
+                        "SELECT user_id FROM users WHERE email = ?", (email,)
+                    ).fetchone()
+                    if row_after is not None:
+                        uid = row_after["user_id"]
+                    self._seed_user_defaults(conn, uid, now)
+                else:
+                    uid = existing_user["user_id"]
+                seeded_accounts.append((uid, role_name, name, email, password))
 
         if self._supabase is not None:
-            self._ensure_demo_user_in_supabase(demo_id)
+            for uid, role_name, name, email, password in seeded_accounts:
+                self._ensure_demo_account_in_supabase(uid, role_name, name, email, password)
 
-    _DEFAULT_PREFS: dict[str, Any] = {
-        "ac_power_pk": 1.0,
-        "electricity_rate_per_kwh": 1444.70,
-        "default_temperature": 24,
-        "preferred_city": "Yogyakarta",
-    }
-
-    def _supa_user_role_id(self) -> str | None:
+    def _supa_role_id(self, role_name: str = "user") -> str | None:
         if self._supabase is None:
             return None
-        role_res = (
-            self._supabase.table("roles")
-            .select("role_id")
-            .eq("name", "user")
-            .limit(1)
-            .execute()
-        )
-        return role_res.data[0]["role_id"] if role_res.data else None
+        try:
+            role_res = (
+                self._supabase.table("roles")
+                .select("role_id")
+                .eq("name", role_name)
+                .limit(1)
+                .execute()
+            )
+            if role_res.data:
+                return role_res.data[0]["role_id"]
+            desc = (
+                "Administrator dengan akses penuh"
+                if role_name == "admin"
+                else "Pengguna standar ComfyAir"
+            )
+            inserted = (
+                self._supabase.table("roles")
+                .insert({"name": role_name, "description": desc})
+                .execute()
+            )
+            if inserted.data:
+                return inserted.data[0]["role_id"]
+        except Exception:
+            return None
+        return None
 
     def _supa_insert(self, table: str, payload: dict[str, Any]) -> dict[str, Any] | None:
         if self._supabase is None:
@@ -220,15 +252,22 @@ class ComfyAirStorage:
         except Exception:
             return None
 
-    def _ensure_demo_user_in_supabase(self, sqlite_demo_id: str) -> None:
-        """Ensure the seeded demo account exists in Supabase so FK-backed writes succeed."""
+    def _ensure_demo_account_in_supabase(
+        self,
+        sqlite_user_id: str,
+        role_name: str,
+        name: str,
+        email: str,
+        password: str,
+    ) -> None:
+        """Ensure a seeded demo account exists in Supabase so FK-backed writes succeed."""
         if self._supabase is None:
             return
         try:
             existing = (
                 self._supabase.table("users")
                 .select("user_id")
-                .eq("email", "demo@comfyair.id")
+                .eq("email", email)
                 .limit(1)
                 .execute()
             )
@@ -236,16 +275,16 @@ class ComfyAirStorage:
                 return
             self._supabase.table("users").insert(
                 {
-                    "user_id": sqlite_demo_id,
-                    "role_id": self._supa_user_role_id(),
-                    "name": "Tim AB to Z",
-                    "email": "demo@comfyair.id",
-                    "password_hash": hash_password("comfyair123"),
+                    "user_id": sqlite_user_id,
+                    "role_id": self._supa_role_id(role_name),
+                    "name": name,
+                    "email": email,
+                    "password_hash": hash_password(password),
                     "is_verified": True,
                 }
             ).execute()
             self._supabase.table("user_preferences").insert(
-                {"user_id": sqlite_demo_id, **self._DEFAULT_PREFS}
+                {"user_id": sqlite_user_id, **self._DEFAULT_PREFS}
             ).execute()
         except Exception:
             pass
@@ -314,7 +353,7 @@ class ComfyAirStorage:
                     .insert(
                         {
                             "user_id": user_id,
-                            "role_id": self._supa_user_role_id(),
+                            "role_id": self._supa_role_id("user"),
                             "name": name.strip(),
                             "email": norm,
                             "password_hash": password_hash,
@@ -833,18 +872,236 @@ class ComfyAirStorage:
             )
             return deleted_remote or cur.rowcount > 0
 
+    @staticmethod
+    def _period_cutoff(period: str | None) -> str | None:
+        today = date.today()
+        if period == "daily":
+            return today.isoformat()
+        if period == "weekly":
+            return (today - timedelta(days=7)).isoformat()
+        if period == "monthly":
+            return (today - timedelta(days=30)).isoformat()
+        return None
+
+    def list_users_with_stats(self) -> list[dict[str, Any]]:
+        if self._supabase is not None:
+            try:
+                users_res = (
+                    self._supabase.table("users")
+                    .select("user_id, name, email, is_verified, created_at, roles(name)")
+                    .order("created_at", desc=False)
+                    .execute()
+                )
+                prefs_res = (
+                    self._supabase.table("user_preferences")
+                    .select("user_id, preferred_city, ac_power_pk")
+                    .execute()
+                )
+                logs_res = (
+                    self._supabase.table("energy_saving_logs")
+                    .select("user_id, saved_cost_idr")
+                    .execute()
+                )
+                pref_map: dict[str, dict[str, Any]] = {
+                    str(p["user_id"]): dict(p) for p in (prefs_res.data or [])
+                }
+                log_counts: dict[str, int] = {}
+                log_totals: dict[str, float] = {}
+                for row in logs_res.data or []:
+                    uid = str(row["user_id"])
+                    log_counts[uid] = log_counts.get(uid, 0) + 1
+                    log_totals[uid] = log_totals.get(uid, 0.0) + float(
+                        row.get("saved_cost_idr") or 0
+                    )
+
+                out: list[dict[str, Any]] = []
+                for u in users_res.data or []:
+                    uid = str(u["user_id"])
+                    roles_obj = u.get("roles")
+                    role_name = (
+                        roles_obj["name"] if isinstance(roles_obj, dict) else "user"
+                    )
+                    pref = pref_map.get(uid, {})
+                    out.append(
+                        {
+                            "user_id": uid,
+                            "name": str(u["name"]),
+                            "email": str(u["email"]),
+                            "role": str(role_name),
+                            "is_verified": bool(u.get("is_verified", True)),
+                            "preferred_city": str(
+                                pref.get("preferred_city")
+                                or self._DEFAULT_PREFS["preferred_city"]
+                            ),
+                            "ac_power_pk": float(
+                                pref.get("ac_power_pk")
+                                or self._DEFAULT_PREFS["ac_power_pk"]
+                            ),
+                            "savings_log_count": log_counts.get(uid, 0),
+                            "total_saved_idr": round(log_totals.get(uid, 0.0), 2),
+                            "created_at": u.get("created_at"),
+                        }
+                    )
+                return out
+            except Exception:
+                pass
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT
+                    u.user_id,
+                    u.name,
+                    u.email,
+                    COALESCE(r.name, 'user') AS role,
+                    u.is_verified,
+                    COALESCE(p.preferred_city, 'Yogyakarta') AS preferred_city,
+                    COALESCE(p.ac_power_pk, 1.0) AS ac_power_pk,
+                    COUNT(l.log_id) AS savings_log_count,
+                    COALESCE(SUM(l.saved_cost_idr), 0.0) AS total_saved_idr,
+                    u.created_at
+                FROM users u
+                LEFT JOIN roles r ON r.role_id = u.role_id
+                LEFT JOIN user_preferences p ON p.user_id = u.user_id
+                LEFT JOIN energy_saving_logs l ON l.user_id = u.user_id
+                GROUP BY u.user_id
+                ORDER BY u.created_at ASC
+                """
+            ).fetchall()
+            return [
+                {
+                    "user_id": str(row["user_id"]),
+                    "name": str(row["name"]),
+                    "email": str(row["email"]),
+                    "role": str(row["role"]),
+                    "is_verified": bool(row["is_verified"]),
+                    "preferred_city": str(row["preferred_city"]),
+                    "ac_power_pk": float(row["ac_power_pk"]),
+                    "savings_log_count": int(row["savings_log_count"]),
+                    "total_saved_idr": round(float(row["total_saved_idr"]), 2),
+                    "created_at": row["created_at"],
+                }
+                for row in rows
+            ]
+
+    def list_all_savings_logs(
+        self,
+        period: str | None = None,
+        user_id: str | None = None,
+        exclude_user_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        cutoff = self._period_cutoff(period)
+
+        if self._supabase is not None:
+            try:
+                q = self._supabase.table("energy_saving_logs").select(
+                    "log_id, user_id, log_date, estimated_kwh_baseline, "
+                    "estimated_kwh_optimized, saved_cost_idr, created_at, "
+                    "users(name, email, roles(name))"
+                )
+                if user_id:
+                    q = q.eq("user_id", user_id)
+                elif exclude_user_id:
+                    q = q.neq("user_id", exclude_user_id)
+                if cutoff is not None:
+                    q = q.gte("log_date", cutoff)
+                res = q.order("created_at", desc=True).execute()
+                out: list[dict[str, Any]] = []
+                for r in res.data or []:
+                    user_obj = r.get("users") if isinstance(r.get("users"), dict) else {}
+                    role_obj = (
+                        user_obj.get("roles")
+                        if isinstance(user_obj.get("roles"), dict)
+                        else {}
+                    )
+                    out.append(
+                        {
+                            "log_id": str(r["log_id"]),
+                            "user_id": str(r["user_id"]),
+                            "user_name": str(user_obj.get("name") or "-"),
+                            "user_email": str(user_obj.get("email") or "-"),
+                            "user_role": str(role_obj.get("name") or "user"),
+                            "log_date": str(r["log_date"]),
+                            "estimated_kwh_baseline": float(r["estimated_kwh_baseline"]),
+                            "estimated_kwh_optimized": float(r["estimated_kwh_optimized"]),
+                            "saved_cost_idr": float(r["saved_cost_idr"]),
+                            "created_at": str(r["created_at"]),
+                        }
+                    )
+                return out
+            except Exception:
+                pass
+
+        clauses: list[str] = []
+        params: list[Any] = []
+        if user_id:
+            clauses.append("l.user_id = ?")
+            params.append(user_id)
+        elif exclude_user_id:
+            clauses.append("l.user_id != ?")
+            params.append(exclude_user_id)
+        if cutoff is not None:
+            clauses.append("l.log_date >= ?")
+            params.append(cutoff)
+
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT
+                    l.log_id,
+                    l.user_id,
+                    u.name AS user_name,
+                    u.email AS user_email,
+                    COALESCE(r.name, 'user') AS user_role,
+                    l.log_date,
+                    l.estimated_kwh_baseline,
+                    l.estimated_kwh_optimized,
+                    l.saved_cost_idr,
+                    l.created_at
+                FROM energy_saving_logs l
+                JOIN users u ON u.user_id = l.user_id
+                LEFT JOIN roles r ON r.role_id = u.role_id
+                {where_sql}
+                ORDER BY l.created_at DESC
+                """,
+                tuple(params),
+            ).fetchall()
+            return [dict(row) for row in rows]
+
+    def delete_user(self, user_id: str) -> bool:
+        deleted_remote = False
+        if self._supabase is not None:
+            try:
+                res = (
+                    self._supabase.table("users")
+                    .delete()
+                    .eq("user_id", user_id)
+                    .execute()
+                )
+                deleted_remote = bool(res.data)
+            except Exception:
+                pass
+        with self._connect() as conn:
+            cur = conn.execute("DELETE FROM users WHERE user_id = ?", (user_id,))
+            return deleted_remote or cur.rowcount > 0
+
 
 _storage_instance: ComfyAirStorage | None = None
+_storage_lock = threading.Lock()
 
 
 def get_storage() -> ComfyAirStorage:
     global _storage_instance
     if _storage_instance is None:
-        _storage_instance = ComfyAirStorage()
+        with _storage_lock:
+            if _storage_instance is None:
+                _storage_instance = ComfyAirStorage()
     return _storage_instance
 
 
 def reset_storage(db_path: Path | None = None) -> ComfyAirStorage:
     global _storage_instance
-    _storage_instance = ComfyAirStorage(db_path=db_path)
-    return _storage_instance
+    with _storage_lock:
+        _storage_instance = ComfyAirStorage(db_path=db_path)
+        return _storage_instance

@@ -239,3 +239,131 @@ def test_extreme_outdoor_heat_does_not_raise_setpoint(client: TestClient):
     p30, p35, p40 = at_30.json(), at_35.json(), at_40.json()
     assert p40["raw_predicted_temp"] < p35["raw_predicted_temp"] < p30["raw_predicted_temp"]
     assert p40["recommended_setpoint"] <= p35["recommended_setpoint"] <= p30["recommended_setpoint"]
+
+
+def test_demo_admin_account_and_rbac(client: TestClient):
+    demo_res = client.post(
+        "/api/v1/auth/login",
+        json={"email": "demo@comfyair.id", "password": "comfyair123"},
+    )
+    assert demo_res.status_code == 200
+    assert demo_res.json()["user"]["role"] == "user"
+    user_token = demo_res.json()["access_token"]
+    user_id = demo_res.json()["user"]["user_id"]
+
+    admin_res = client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@comfyair.id", "password": "admin123"},
+    )
+    assert admin_res.status_code == 200
+    assert admin_res.json()["user"]["role"] == "admin"
+
+    assert client.get("/api/v1/admin/users").status_code == 401
+    assert client.get("/api/v1/admin/users", headers=_auth_headers(user_token)).status_code == 403
+    assert (
+        client.get("/api/v1/admin/savings/logs", headers=_auth_headers(user_token)).status_code
+        == 403
+    )
+    assert (
+        client.delete(
+            f"/api/v1/admin/users/{user_id}", headers=_auth_headers(user_token)
+        ).status_code
+        == 403
+    )
+
+
+def test_admin_view_other_users_savings_and_delete_user(client: TestClient):
+    demo_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "demo@comfyair.id", "password": "comfyair123"},
+    ).json()
+    demo_headers = _auth_headers(demo_login["access_token"])
+
+    admin_login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "admin@comfyair.id", "password": "admin123"},
+    ).json()
+    admin_id = admin_login["user"]["user_id"]
+    admin_headers = _auth_headers(admin_login["access_token"])
+
+    reg = client.post(
+        "/api/v1/auth/register",
+        json={
+            "name": "Pengguna Baru",
+            "email": "baru@comfyair.id",
+            "password": "password123",
+        },
+    )
+    assert reg.status_code == 201
+    new_user = reg.json()["user"]
+    new_user_id = new_user["user_id"]
+    new_user_headers = _auth_headers(reg.json()["access_token"])
+
+    for hdrs, setpoint in (
+        (demo_headers, 26),
+        (new_user_headers, 27),
+        (admin_headers, 25),
+    ):
+        created = client.post(
+            "/api/v1/savings/logs",
+            headers=hdrs,
+            json={
+                "nights": 10,
+                "hours_per_night": 8,
+                "ac_power_pk": 1.0,
+                "electricity_rate_per_kwh": 1444.7,
+                "setpoint": setpoint,
+            },
+        )
+        assert created.status_code == 201
+
+    users_res = client.get("/api/v1/admin/users", headers=admin_headers)
+    assert users_res.status_code == 200
+    users = users_res.json()
+    emails = {u["email"]: u for u in users}
+    assert "demo@comfyair.id" in emails
+    assert "admin@comfyair.id" in emails
+    assert "baru@comfyair.id" in emails
+    assert emails["baru@comfyair.id"]["savings_log_count"] == 1
+    assert emails["baru@comfyair.id"]["total_saved_idr"] > 0
+
+    other_logs_res = client.get(
+        "/api/v1/admin/savings/logs?exclude_self=true", headers=admin_headers
+    )
+    assert other_logs_res.status_code == 200
+    other_logs = other_logs_res.json()
+    assert all(row["user_id"] != admin_id for row in other_logs)
+    assert any(
+        row["user_email"] == "baru@comfyair.id" and row["user_name"] == "Pengguna Baru"
+        for row in other_logs
+    )
+    assert any(row["user_email"] == "demo@comfyair.id" for row in other_logs)
+
+    filtered_res = client.get(
+        f"/api/v1/admin/savings/logs?user_id={new_user_id}", headers=admin_headers
+    )
+    assert filtered_res.status_code == 200
+    assert len(filtered_res.json()) == 1
+    assert filtered_res.json()[0]["user_email"] == "baru@comfyair.id"
+
+    assert (
+        client.delete(f"/api/v1/admin/users/{admin_id}", headers=admin_headers).status_code
+        == 400
+    )
+    assert (
+        client.delete("/api/v1/admin/users/nonexistent-id", headers=admin_headers).status_code
+        == 404
+    )
+
+    del_res = client.delete(f"/api/v1/admin/users/{new_user_id}", headers=admin_headers)
+    assert del_res.status_code == 200
+    assert del_res.json()["status"] == "deleted"
+
+    users_after = client.get("/api/v1/admin/users", headers=admin_headers).json()
+    assert all(u["user_id"] != new_user_id for u in users_after)
+
+    logs_after = client.get(
+        "/api/v1/admin/savings/logs?exclude_self=true", headers=admin_headers
+    ).json()
+    assert all(row["user_id"] != new_user_id for row in logs_after)
+    assert client.get("/api/v1/auth/me", headers=new_user_headers).status_code == 401

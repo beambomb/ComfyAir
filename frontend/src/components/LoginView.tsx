@@ -31,6 +31,25 @@ function getSafeNextPath(): string {
   return raw;
 }
 
+const DEMO_ACCOUNTS = {
+  user: {
+    name: "Tim AB to Z",
+    email: "demo@comfyair.id",
+    password: "comfyair123",
+    label: "Pengguna Demo",
+    note: "Dasbor & penghematan",
+  },
+  admin: {
+    name: "Admin ComfyAir",
+    email: "admin@comfyair.id",
+    password: "admin123",
+    label: "Admin Demo",
+    note: "Log & kelola pengguna",
+  },
+} as const;
+
+type DemoAccountKind = keyof typeof DEMO_ACCOUNTS;
+
 export default function LoginView() {
   const router = useRouter();
   const { weather, controls, auth, recommendation: rec } = useComfortState();
@@ -43,6 +62,7 @@ export default function LoginView() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [activeDemo, setActiveDemo] = useState<DemoAccountKind | null>(null);
 
   const arcProps =
     weather.status === "live"
@@ -75,9 +95,16 @@ export default function LoginView() {
 
     const pref = await fetchPreferences(accessToken).catch(() => null);
     if (pref) {
-      dispatch({ type: "acPower/set", value: pkToKw(pref.ac_power_pk) });
+      const acPowerKw = pkToKw(pref.ac_power_pk);
+      dispatch({ type: "acPower/set", value: acPowerKw });
       dispatch({ type: "tariff/set", value: pref.electricity_rate_per_kwh });
       if (pref.preferred_city) dispatch({ type: "city/set", city: pref.preferred_city });
+      dispatch({
+        type: "prefs/synced",
+        acPowerKw,
+        tariffPerKwh: pref.electricity_rate_per_kwh,
+        city: pref.preferred_city || undefined,
+      });
     }
 
     router.push(getSafeNextPath());
@@ -86,6 +113,7 @@ export default function LoginView() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setActiveDemo(null);
     setSubmitting(true);
     try {
       const res =
@@ -101,20 +129,23 @@ export default function LoginView() {
     }
   }
 
-  async function handleDemoLogin() {
+  async function handleDemoLogin(kind: DemoAccountKind) {
+    const account = DEMO_ACCOUNTS[kind];
     setMode("login");
-    setEmail("demo@comfyair.id");
-    setPassword("comfyair123");
+    setEmail(account.email);
+    setPassword(account.password);
     setError(null);
+    setActiveDemo(kind);
     setSubmitting(true);
     try {
-      const res = await loginUser("demo@comfyair.id", "comfyair123");
+      const res = await loginUser(account.email, account.password);
       await completeLogin(res.access_token, res.refresh_token, res.user);
       setPassword("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal terhubung ke server autentikasi");
     } finally {
       setSubmitting(false);
+      setActiveDemo(null);
     }
   }
 
@@ -189,6 +220,11 @@ export default function LoginView() {
                       <Link href="/" className={styles.primaryLinkBtn}>
                         Buka Dasbor
                       </Link>
+                      {auth.user.role === "admin" ? (
+                        <Link href="/admin" className={styles.secondaryLinkBtn}>
+                          Panel Admin
+                        </Link>
+                      ) : null}
                       <Link href="/akun" className={styles.secondaryLinkBtn}>
                         Lihat Profil Akun
                       </Link>
@@ -316,16 +352,39 @@ export default function LoginView() {
 
                       <div className={styles.formActions}>
                         <button type="submit" className={styles.submitBtn} disabled={submitting}>
-                          {submitting ? "Memproses..." : mode === "login" ? "Masuk" : "Daftar"}
+                          {submitting && !activeDemo
+                            ? "Memproses..."
+                            : mode === "login"
+                              ? "Masuk"
+                              : "Daftar"}
                         </button>
-                        <button
-                          type="button"
-                          className={styles.demoBtn}
-                          disabled={submitting}
-                          onClick={handleDemoLogin}
-                        >
-                          Gunakan akun demo
-                        </button>
+                      </div>
+
+                      <div className={styles.demoSection}>
+                        <p className={styles.demoHeading}>Masuk cepat akun demo</p>
+                        <div className={styles.demoGrid}>
+                          {(["user", "admin"] as const).map((kind) => {
+                            const account = DEMO_ACCOUNTS[kind];
+                            const isLoading = submitting && activeDemo === kind;
+                            return (
+                              <button
+                                key={kind}
+                                type="button"
+                                className={styles.demoOptionBtn}
+                                disabled={submitting}
+                                onClick={() => void handleDemoLogin(kind)}
+                              >
+                                <span className={styles.demoOptionTop}>
+                                  <span className={styles.demoOptionTitle}>
+                                    {isLoading ? "Memproses..." : account.label}
+                                  </span>
+                                  <span className={styles.demoOptionEmail}>{account.email}</span>
+                                </span>
+                                <span className={styles.demoOptionNote}>{account.note}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
                     </form>
                   </>
