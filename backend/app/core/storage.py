@@ -186,6 +186,55 @@ class ComfyAirStorage:
                     ),
                 )
                 self._seed_user_defaults(conn, demo_id, now)
+            else:
+                demo_id = demo["user_id"]
+
+        if self._supabase is not None:
+            self._ensure_demo_user_in_supabase(demo_id)
+
+    def _ensure_demo_user_in_supabase(self, sqlite_demo_id: str) -> None:
+        """Ensure the seeded demo account exists in Supabase so FK-backed writes succeed."""
+        if self._supabase is None:
+            return
+        try:
+            existing = (
+                self._supabase.table("users")
+                .select("user_id")
+                .eq("email", "demo@comfyair.id")
+                .limit(1)
+                .execute()
+            )
+            if existing.data:
+                return
+            role_res = (
+                self._supabase.table("roles")
+                .select("role_id")
+                .eq("name", "user")
+                .limit(1)
+                .execute()
+            )
+            role_id = role_res.data[0]["role_id"] if role_res.data else None
+            self._supabase.table("users").insert(
+                {
+                    "user_id": sqlite_demo_id,
+                    "role_id": role_id,
+                    "name": "Tim AB to Z",
+                    "email": "demo@comfyair.id",
+                    "password_hash": hash_password("comfyair123"),
+                    "is_verified": True,
+                }
+            ).execute()
+            self._supabase.table("user_preferences").insert(
+                {
+                    "user_id": sqlite_demo_id,
+                    "ac_power_pk": 1.0,
+                    "electricity_rate_per_kwh": 1444.70,
+                    "default_temperature": 24,
+                    "preferred_city": "Yogyakarta",
+                }
+            ).execute()
+        except Exception:
+            pass
 
     def _seed_user_defaults(self, conn: sqlite3.Connection, user_id: str, now: str) -> None:
         conn.execute(
@@ -576,7 +625,8 @@ class ComfyAirStorage:
                 else:
                     q = q.is_("user_id", "null")
                 res = q.order("created_at", desc=True).limit(limit).execute()
-                return [dict(r) for r in (res.data or [])]
+                if res.data:
+                    return [dict(r) for r in res.data]
             except Exception:
                 pass
 
@@ -732,7 +782,8 @@ class ComfyAirStorage:
                 if cutoff is not None:
                     q = q.gte("log_date", cutoff)
                 res = q.order("created_at", desc=True).execute()
-                return [dict(r) for r in (res.data or [])]
+                if res.data:
+                    return [dict(r) for r in res.data]
             except Exception:
                 pass
 
@@ -805,6 +856,7 @@ class ComfyAirStorage:
         return payload
 
     def delete_savings_log(self, user_id: str, log_id: str) -> bool:
+        deleted_remote = False
         if self._supabase is not None:
             try:
                 res = (
@@ -814,7 +866,7 @@ class ComfyAirStorage:
                     .eq("user_id", user_id)
                     .execute()
                 )
-                return bool(res.data)
+                deleted_remote = bool(res.data)
             except Exception:
                 pass
         with self._connect() as conn:
@@ -822,7 +874,7 @@ class ComfyAirStorage:
                 "DELETE FROM energy_saving_logs WHERE log_id = ? AND user_id = ?",
                 (log_id, user_id),
             )
-            return cur.rowcount > 0
+            return deleted_remote or cur.rowcount > 0
 
 
 _storage_instance: ComfyAirStorage | None = None
