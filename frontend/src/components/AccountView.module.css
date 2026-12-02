@@ -60,128 +60,49 @@
   color: var(--text);
 }
 
-.authWrap {
-  max-width: 420px;
-}
-
-.authToggle {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  padding: 4px;
-  background-color: var(--surface-muted);
+.guestCard {
+  max-width: 520px;
+  padding: 20px;
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
-  margin-bottom: 20px;
+  background-color: var(--surface-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 
-.toggleOpt {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  border-radius: 4px;
-  font-size: 0.9375rem;
-  font-weight: 500;
+.guestTitle {
+  font-size: 1rem;
+  font-weight: 700;
   color: var(--text);
-  cursor: pointer;
 }
 
-.toggleOpt[data-checked] {
-  background-color: var(--accent);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.radioInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-}
-
-.authForm {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.fieldGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.fieldLabel {
-  font-size: 0.8125rem;
-  font-weight: 600;
+.guestText {
+  font-size: 0.875rem;
+  line-height: 1.55;
   color: var(--text-secondary);
 }
 
-.fieldControl {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  font-size: 1rem;
-  color: var(--text);
-  background-color: var(--bg);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius);
-}
-
-.fieldControl:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
-}
-
-.errorText {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.formActions {
-  display: flex;
-  flex-wrap: wrap;
+.guestLoginBtn {
+  display: inline-flex;
   align-items: center;
-  gap: 12px 16px;
-  margin-top: 4px;
-}
-
-.submitBtn {
+  justify-content: center;
   min-height: 44px;
-  padding: 0 22px;
+  margin-top: 4px;
+  padding: 0 20px;
   border: 1.5px solid var(--accent);
   border-radius: var(--radius);
   background-color: var(--accent);
   color: #ffffff;
   font-size: 0.9375rem;
   font-weight: 600;
-  cursor: pointer;
+  text-decoration: none;
 }
 
-.submitBtn:hover:not(:disabled) {
+.guestLoginBtn:hover {
   background-color: var(--accent-hover);
   border-color: var(--accent-hover);
-}
-
-.demoBtn {
-  min-height: 44px;
-  padding: 0 6px;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.demoBtn:hover:not(:disabled) {
-  text-decoration: underline;
 }
 
 /* System Diagnostics */
@@ -295,7 +216,7 @@
 }
 
 @media (max-width: 479px) {
-  .submitBtn {
+  .guestLoginBtn {
     width: 100%;
   }
 }

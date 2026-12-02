@@ -255,8 +255,8 @@ export default function SavingsView() {
               </div>
             ) : (
               <p className={styles.guestPrompt}>
-                <Link href="/akun" className={styles.guestLink}>
-                  Masuk di halaman Akun
+                <Link href="/login?next=/penghematan" className={styles.guestLink}>
+                  Masuk
                 </Link>{" "}
                 untuk menyimpan pengaturan dan riwayat penghematan.
               </p>

@@ -63,6 +63,7 @@ export type Controls = {
 
 export type AuthState = {
   status: "guest" | "authenticated";
+  ready: boolean;
   user: UserProfile | null;
   accessToken: string | null;
   refreshToken: string | null;
@@ -106,6 +107,7 @@ export type ComfortAction =
   | { type: "hours/set"; value: number }
   | { type: "auth/login"; user: UserProfile; accessToken: string; refreshToken: string }
   | { type: "auth/logout" }
+  | { type: "auth/ready" }
   | { type: "ws/set"; connected: boolean }
   | { type: "feedback/bump" };
 
@@ -126,6 +128,7 @@ const initialState: ComfortState = {
   themeMode: "auto",
   auth: {
     status: "guest",
+    ready: false,
     user: null,
     accessToken: null,
     refreshToken: null,
@@ -262,6 +265,7 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
         ...state,
         auth: {
           status: "authenticated",
+          ready: true,
           user: action.user,
           accessToken: action.accessToken,
           refreshToken: action.refreshToken,
@@ -273,11 +277,17 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
         ...state,
         auth: {
           status: "guest",
+          ready: true,
           user: null,
           accessToken: null,
           refreshToken: null,
         },
         feedbackVersion: state.feedbackVersion + 1,
+      };
+    case "auth/ready":
+      return {
+        ...state,
+        auth: { ...state.auth, ready: true },
       };
     case "ws/set":
       return { ...state, wsConnected: action.connected };
@@ -340,11 +350,17 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
     let active = true;
     try {
       const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
-      if (!raw) return;
+      if (!raw) {
+        dispatch({ type: "auth/ready" });
+        return;
+      }
       const parsed = JSON.parse(raw) as { accessToken?: string; refreshToken?: string };
       const access = parsed.accessToken;
       const refresh = parsed.refreshToken || "";
-      if (!access) return;
+      if (!access) {
+        dispatch({ type: "auth/ready" });
+        return;
+      }
 
       fetchMe(access)
         .then(async (user) => {
@@ -358,9 +374,10 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
         })
         .catch(() => {
           window.localStorage.removeItem(AUTH_STORAGE_KEY);
+          if (active) dispatch({ type: "auth/ready" });
         });
     } catch {
-      // Ignore malformed storage data.
+      dispatch({ type: "auth/ready" });
     }
     return () => {
       active = false;

@@ -1,14 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   fetchComfortFeedback,
   fetchHealth,
   fetchModelInfo,
-  fetchPreferences,
-  loginUser,
   logoutUser,
-  registerUser,
   type ComfortFeedbackSummary,
   type HealthInfo,
   type ModelInfo,
@@ -17,7 +15,6 @@ import { formatRupiah } from "@/lib/comfort";
 import {
   AUTH_STORAGE_KEY,
   kwToPk,
-  pkToKw,
   useComfortDispatch,
   useComfortState,
 } from "./ComfortProvider";
@@ -26,13 +23,6 @@ import styles from "./AccountView.module.css";
 export default function AccountView() {
   const { city, controls, auth, wsConnected, feedbackVersion } = useComfortState();
   const dispatch = useComfortDispatch();
-
-  const [mode, setMode] = useState<"login" | "register">("login");
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
 
   const [health, setHealth] = useState<HealthInfo | null>(null);
   const [modelInfo, setModelInfo] = useState<ModelInfo | null>(null);
@@ -74,60 +64,6 @@ export default function AccountView() {
       active = false;
     };
   }, [auth.accessToken, feedbackVersion]);
-
-  async function completeLogin(
-    accessToken: string,
-    refreshToken: string,
-    user: NonNullable<typeof auth.user>,
-  ) {
-    window.localStorage.setItem(
-      AUTH_STORAGE_KEY,
-      JSON.stringify({ accessToken, refreshToken }),
-    );
-    dispatch({ type: "auth/login", user, accessToken, refreshToken });
-
-    const pref = await fetchPreferences(accessToken).catch(() => null);
-    if (pref) {
-      dispatch({ type: "acPower/set", value: pkToKw(pref.ac_power_pk) });
-      dispatch({ type: "tariff/set", value: pref.electricity_rate_per_kwh });
-      if (pref.preferred_city) dispatch({ type: "city/set", city: pref.preferred_city });
-    }
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-    setSubmitting(true);
-    try {
-      const res =
-        mode === "login"
-          ? await loginUser(email, password)
-          : await registerUser(name, email, password);
-      await completeLogin(res.access_token, res.refresh_token, res.user);
-      setPassword("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Autentikasi gagal");
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  async function handleDemoLogin() {
-    setMode("login");
-    setEmail("demo@comfyair.id");
-    setPassword("comfyair123");
-    setError(null);
-    setSubmitting(true);
-    try {
-      const res = await loginUser("demo@comfyair.id", "comfyair123");
-      await completeLogin(res.access_token, res.refresh_token, res.user);
-      setPassword("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal terhubung ke server autentikasi");
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   async function handleLogout() {
     await logoutUser(auth.refreshToken);
@@ -179,105 +115,15 @@ export default function AccountView() {
               </div>
             </dl>
           ) : (
-            <div className={styles.authWrap}>
-              <div role="radiogroup" aria-label="Mode akun" className={styles.authToggle}>
-                <label className={styles.toggleOpt} data-checked={mode === "login" ? "" : undefined}>
-                  <input
-                    type="radio"
-                    name="auth-mode"
-                    checked={mode === "login"}
-                    onChange={() => {
-                      setMode("login");
-                      setError(null);
-                    }}
-                    className={styles.radioInput}
-                  />
-                  Masuk
-                </label>
-                <label
-                  className={styles.toggleOpt}
-                  data-checked={mode === "register" ? "" : undefined}
-                >
-                  <input
-                    type="radio"
-                    name="auth-mode"
-                    checked={mode === "register"}
-                    onChange={() => {
-                      setMode("register");
-                      setError(null);
-                    }}
-                    className={styles.radioInput}
-                  />
-                  Daftar
-                </label>
-              </div>
-
-              <form onSubmit={handleSubmit} className={styles.authForm}>
-                {mode === "register" ? (
-                  <div className={styles.fieldGroup}>
-                    <label htmlFor="auth-name" className={styles.fieldLabel}>
-                      Nama
-                    </label>
-                    <input
-                      id="auth-name"
-                      type="text"
-                      required
-                      minLength={2}
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className={styles.fieldControl}
-                      placeholder="Nama lengkap"
-                    />
-                  </div>
-                ) : null}
-
-                <div className={styles.fieldGroup}>
-                  <label htmlFor="auth-email" className={styles.fieldLabel}>
-                    Email
-                  </label>
-                  <input
-                    id="auth-email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className={styles.fieldControl}
-                    placeholder="nama@contoh.id"
-                  />
-                </div>
-
-                <div className={styles.fieldGroup}>
-                  <label htmlFor="auth-password" className={styles.fieldLabel}>
-                    Kata sandi
-                  </label>
-                  <input
-                    id="auth-password"
-                    type="password"
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className={styles.fieldControl}
-                    placeholder="Minimal 6 karakter"
-                  />
-                </div>
-
-                {error ? <p className={styles.errorText}>{error}</p> : null}
-
-                <div className={styles.formActions}>
-                  <button type="submit" className={styles.submitBtn} disabled={submitting}>
-                    {submitting ? "Memproses" : mode === "login" ? "Masuk" : "Daftar"}
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.demoBtn}
-                    disabled={submitting}
-                    onClick={handleDemoLogin}
-                  >
-                    Gunakan akun demo
-                  </button>
-                </div>
-              </form>
+            <div className={styles.guestCard}>
+              <h2 className={styles.guestTitle}>Belum masuk ke akun</h2>
+              <p className={styles.guestText}>
+                Masuk atau buat akun di halaman masuk untuk menyinkronkan profil AC, kalibrasi
+                suhu personal, dan riwayat penghematan listrik.
+              </p>
+              <Link href="/login?next=/akun" className={styles.guestLoginBtn}>
+                Masuk atau Daftar
+              </Link>
             </div>
           )}
         </section>

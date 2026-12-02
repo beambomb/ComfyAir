@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow } from "next/font/google";
+import AuthGate from "@/components/AuthGate";
 import { ComfortProvider } from "@/components/ComfortProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -34,9 +35,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <a className="skip-link" href="#main-content">
             Langsung ke konten utama
           </a>
-          <Header />
-          {children}
-          <Footer />
+          <AuthGate>
+            <Header />
+            {children}
+            <Footer />
+          </AuthGate>
         </ComfortProvider>
       </body>
     </html>
