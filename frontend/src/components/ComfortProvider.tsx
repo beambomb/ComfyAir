@@ -187,6 +187,9 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
   const { controls } = state;
   switch (action.type) {
     case "city/set":
+      if (action.city === state.city && state.weather.status !== "sample") {
+        return state;
+      }
       return {
         ...state,
         city: action.city,
