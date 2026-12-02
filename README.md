@@ -60,6 +60,7 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
 ---
 
 ## Menjalankan Proyek Secara Lokal
+Proyek dapat dijalankan dengan dua cara, yaitu secara terpisah atau menggunakan Docker Compose.
 
 ### 1. Backend (FastAPI + XGBoost)
 ```powershell
