@@ -416,6 +416,10 @@
 }
 
 @media (max-width: 767px) {
+  .main {
+    padding-block: 20px 48px;
+  }
+
   .summaryGrid {
     grid-template-columns: 1fr;
     gap: 12px;
@@ -432,5 +436,6 @@
 
   .periodSegmented {
     width: 100%;
+    min-width: 0;
   }
 }

@@ -103,6 +103,20 @@ CREATE INDEX IF NOT EXISTS idx_weather_city ON weather_data(city_name, recorded_
 CREATE INDEX IF NOT EXISTS idx_temp_rec_user ON temperature_recommendations(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_energy_user_date ON energy_saving_logs(user_id, log_date);
 
+-- 10. TABEL SLEEP_SCHEDULES
+CREATE TABLE IF NOT EXISTS sleep_schedules (
+    schedule_id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    user_id UUID NOT NULL UNIQUE REFERENCES users(user_id) ON DELETE CASCADE,
+    bedtime VARCHAR(5) NOT NULL DEFAULT '22:30',
+    wake_time VARCHAR(5) NOT NULL DEFAULT '06:00',
+    initial_temp_c INT NOT NULL DEFAULT 20,
+    pre_cool_minutes INT NOT NULL DEFAULT 45,
+    target_sleep_hours FLOAT NOT NULL DEFAULT 8.0,
+    recent_avg_sleep_hours FLOAT NOT NULL DEFAULT 6.5,
+    schedule_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Seeding data dasar role
 INSERT INTO roles (name, description)
 VALUES

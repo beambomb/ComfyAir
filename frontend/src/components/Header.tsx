@@ -9,6 +9,7 @@ import styles from "./Header.module.css";
 
 const BASE_NAV_ITEMS = [
   { href: "/", label: "Dasbor" },
+  { href: "/jadwal", label: "Jadwal" },
   { href: "/penghematan", label: "Penghematan" },
 ] as const;
 

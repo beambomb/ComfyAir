@@ -453,6 +453,10 @@
 }
 
 @media (max-width: 767px) {
+  .main {
+    padding-block: 20px 48px;
+  }
+
   .savingsGrid {
     grid-template-columns: 1fr;
     gap: 28px;
@@ -462,10 +466,12 @@
 @media (max-width: 639px) {
   .periodSegmented {
     width: 100%;
+    min-width: 0;
   }
 
   .periodOption {
     min-height: 44px;
+    padding: 0 8px;
   }
 }
 

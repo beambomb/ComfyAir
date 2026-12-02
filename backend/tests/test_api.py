@@ -367,3 +367,93 @@ def test_admin_view_other_users_savings_and_delete_user(client: TestClient):
     ).json()
     assert all(row["user_id"] != new_user_id for row in logs_after)
     assert client.get("/api/v1/auth/me", headers=new_user_headers).status_code == 401
+
+
+def test_sleep_curve_and_schedule_persistence(client: TestClient):
+    curve_res = client.post(
+        "/api/v1/sleep/curve",
+        json={
+            "bedtime": "23:15",
+            "wake_time": "06:15",
+            "initial_temp_c": 20,
+            "pre_cool_minutes": 60,
+            "target_sleep_hours": 8.0,
+            "recent_avg_sleep_hours": 6.5,
+            "schedule_enabled": True,
+            "outdoor_temp": 27.0,
+            "humidity": 82.0,
+            "ac_power_pk": 1.0,
+            "electricity_rate_per_kwh": 1444.7,
+        },
+    )
+    assert curve_res.status_code == 200
+    curve = curve_res.json()
+    assert curve["duration_hours"] == 7.0
+    assert curve["initial_temp_c"] == 20
+    assert curve["pre_cool_minutes"] == 60
+    assert curve["peak_setpoint_c"] >= curve["initial_temp_c"]
+    assert curve["ml_model_used"] == "XGBRegressor"
+    assert len(curve["points"]) >= 7
+    assert curve["points"][0]["phase"] == "onset"
+    assert curve["points"][0]["power_pct"] == 100.0
+    assert curve["points"][-1]["phase"] == "wake"
+    assert curve["points"][-1]["power_pct"] < curve["points"][0]["power_pct"]
+    assert curve["savings_vs_constant_initial_kwh"] > 0
+    assert curve["savings_vs_constant_initial_idr"] > 0
+    assert curve["sleep_debt"]["weekly_sleep_debt_hours"] == 10.5
+    assert curve["sleep_debt"]["recovery_nights_needed"] > 0
+    assert 30 <= curve["sleep_debt"]["sleep_score"] <= 100
+
+    assert client.get("/api/v1/sleep/schedule").status_code == 401
+
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": "demo@comfyair.id", "password": "comfyair123"},
+    )
+    assert login.status_code == 200
+    headers = _auth_headers(login.json()["access_token"])
+
+    default_sched = client.get("/api/v1/sleep/schedule", headers=headers)
+    assert default_sched.status_code == 200
+    assert default_sched.json()["bedtime"] == "22:30"
+
+    updated_sched = client.put(
+        "/api/v1/sleep/schedule",
+        headers=headers,
+        json={
+            "bedtime": "23:00",
+            "wake_time": "06:30",
+            "initial_temp_c": 19,
+            "pre_cool_minutes": 90,
+            "target_sleep_hours": 7.5,
+            "recent_avg_sleep_hours": 7.0,
+            "schedule_enabled": False,
+        },
+    )
+    assert updated_sched.status_code == 200
+    body = updated_sched.json()
+    assert body["bedtime"] == "23:00"
+    assert body["wake_time"] == "06:30"
+    assert body["initial_temp_c"] == 19
+    assert body["pre_cool_minutes"] == 90
+    assert body["schedule_enabled"] is False
+
+    refetched = client.get("/api/v1/sleep/schedule", headers=headers)
+    assert refetched.status_code == 200
+    assert refetched.json()["bedtime"] == "23:00"
+    assert refetched.json()["initial_temp_c"] == 19
+    assert refetched.json()["pre_cool_minutes"] == 90
+
+    long_precool = client.post(
+        "/api/v1/sleep/curve",
+        json={
+            "bedtime": "23:00",
+            "wake_time": "06:00",
+            "initial_temp_c": 19,
+            "pre_cool_minutes": 900,
+        },
+    )
+    assert long_precool.status_code == 200
+    # 7h = 420m, so effective pre_cool_minutes must stay strictly < 420m.
+    assert long_precool.json()["pre_cool_minutes"] == 419
+

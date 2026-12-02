@@ -522,14 +522,23 @@
 }
 
 @media (max-width: 767px) {
+  .main {
+    padding-block: 20px 44px;
+  }
+
   .dashboardGrid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
   }
 
   .weatherCol {
     border-top: 1px solid var(--rule);
-    padding-top: 28px;
+    padding-top: 24px;
+  }
+
+  .simToggle {
+    min-height: 44px;
+    padding: 0 12px;
   }
 
   .citySelect {
@@ -543,7 +552,27 @@
     width: 100%;
   }
 
+  .feedbackBtn {
+    font-size: 0.8125rem;
+    padding: 0 6px;
+  }
+
   .simInlineSlider {
     width: 78px;
   }
+}
+
+.sleepShortcut {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+}
+
+.sleepShortcutLink {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sleepShortcutLink:hover {
+  text-decoration: underline;
 }
