@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "noEmit": false,
+    "outDir": ".tmp-test",
+    "rootDir": "src",
+    "isolatedModules": false
+  },
+  "include": ["src/lib/comfort.ts", "src/lib/__tests__/comfort.test.ts"],
+  "exclude": ["node_modules", ".next", ".tmp-test"]
+}

@@ -69,12 +69,17 @@ export function computeHeatIndexC(tempC: number, humidity: number): number {
 
 const MODE_OFFSET: Record<Mode, number> = { ECO: 1.5, SLEEP: 0.5, COMFORT: -0.5 };
 
-export function adaptiveSetpoint(outdoorTemp: number, mode: Mode, humidity: number = HUMIDITY.sample): number {
+export function adaptiveSetpoint(
+  outdoorTemp: number,
+  mode: Mode,
+  humidity: number = HUMIDITY.sample,
+  biasC: number = 0,
+): number {
   const base = 24.5;
   const humidityAdj = -0.03 * Math.max(0, humidity - 70);
   const heatGainAdj = -0.12 * Math.max(0, outdoorTemp - 30);
-  const target = base + humidityAdj + heatGainAdj + MODE_OFFSET[mode];
-  return Math.trunc(Math.max(22, Math.min(27, pythonRound(target))));
+  const target = base + humidityAdj + heatGainAdj + MODE_OFFSET[mode] + biasC;
+  return Math.trunc(Math.max(18, Math.min(27, pythonRound(target))));
 }
 
 export function savingsPercent(setpoint: number): number {
@@ -99,8 +104,9 @@ export function localRecommendation(
   outdoorTemp: number,
   mode: Mode,
   humidity: number = HUMIDITY.sample,
+  biasC: number = 0,
 ): Recommendation {
-  const setpoint = adaptiveSetpoint(outdoorTemp, mode, humidity);
+  const setpoint = adaptiveSetpoint(outdoorTemp, mode, humidity, biasC);
   return {
     setpoint,
     savingsPercent: savingsPercent(setpoint),
@@ -108,7 +114,7 @@ export function localRecommendation(
     heatIndexC: computeHeatIndexC(outdoorTemp, humidity),
     modelUsed: "ASHRAE 55 Lokal",
     modelR2: null,
-    personalBiasC: 0,
+    personalBiasC: biasC,
     feedbackCount: 0,
   };
 }

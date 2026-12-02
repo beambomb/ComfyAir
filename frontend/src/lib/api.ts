@@ -1,3 +1,4 @@
+import type { CityInfo } from "./cities";
 import type { Mode, PeriodId } from "./comfort";
 import { fetchJson } from "./http";
 
@@ -151,7 +152,11 @@ export async function fetchPrediction(
       Accept: "application/json",
       ...authHeader(token),
     },
-    body: JSON.stringify(input),
+    body: JSON.stringify({
+      outdoor_temp: input.outdoor_temp,
+      humidity: input.humidity,
+      mode: input.mode,
+    }),
     timeoutMs: 2500,
     signal,
   });
@@ -175,6 +180,21 @@ export async function fetchPrediction(
     personal_bias_c: typeof d.personal_bias_c === "number" ? d.personal_bias_c : 0,
     feedback_count: typeof d.feedback_count === "number" ? d.feedback_count : 0,
   };
+}
+
+export async function fetchWeatherCities(signal?: AbortSignal): Promise<CityInfo[]> {
+  const data = await fetchJson(`${API_BASE}/api/v1/weather/cities`, {
+    timeoutMs: 2500,
+    signal,
+  });
+  if (
+    typeof data !== "object" ||
+    data === null ||
+    !Array.isArray((data as { cities?: unknown }).cities)
+  ) {
+    throw new Error("Unexpected cities response");
+  }
+  return (data as { cities: CityInfo[] }).cities;
 }
 
 export async function fetchBackendWeather(
@@ -274,6 +294,14 @@ export function registerUser(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ name, email, password }),
+  });
+}
+
+export function refreshAuthToken(refreshToken: string): Promise<AuthTokensResponse> {
+  return apiRequest<AuthTokensResponse>("/api/v1/auth/refresh", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: refreshToken }),
   });
 }
 

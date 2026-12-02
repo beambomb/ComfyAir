@@ -20,7 +20,6 @@ import {
   useComfortDispatch,
   useComfortState,
 } from "./ComfortProvider";
-import { useRecommendation } from "./useRecommendation";
 import styles from "./LoginView.module.css";
 
 function getSafeNextPath(): string {
@@ -34,16 +33,8 @@ function getSafeNextPath(): string {
 
 export default function LoginView() {
   const router = useRouter();
-  const { weather, controls, auth, feedbackVersion } = useComfortState();
+  const { weather, controls, auth, recommendation: rec } = useComfortState();
   const dispatch = useComfortDispatch();
-  const { rec } = useRecommendation(
-    controls.outdoorTemp,
-    controls.humidity,
-    controls.mode,
-    controls.acPowerKw,
-    auth.accessToken,
-    feedbackVersion,
-  );
 
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");

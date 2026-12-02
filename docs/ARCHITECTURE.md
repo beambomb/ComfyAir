@@ -1,6 +1,6 @@
 # Arsitektur Sistem ComfyAir
 
-ComfyAir dirancang menggunakan arsitektur *decoupled full-stack* yang memisahkan antarmuka web minimalis 3 halaman (Next.js) dengan layanan API cerdas (FastAPI + scikit-learn) dan penyimpanan relasional *cloud* (Supabase PostgreSQL / SQLite).
+ComfyAir dirancang menggunakan arsitektur *decoupled full-stack* yang memisahkan antarmuka web minimalis 3 halaman (Next.js) dengan layanan API cerdas (FastAPI + XGBoost) dan penyimpanan relasional *cloud* (Supabase PostgreSQL / SQLite).
 
 ## Diagram Arsitektur
 
@@ -10,7 +10,7 @@ flowchart LR
     FE -->|REST JSON + Bearer JWT| API["Backend FastAPI (/api/v1)"]
     FE -->|WS /api/v1/ws/telemetry| WS["Telemetry WebSocket Hub"]
     API -->|HTTPS + 10m TTL Cache| Meteo["Open-Meteo Weather API"]
-    API -->|Feature Engineering + Calibration| ML["scikit-learn GradientBoostingRegressor"]
+    API -->|Feature Engineering + Calibration| ML["XGBRegressor (ASHRAE II)"]
     API -->|Cloud Primary| Supa["Supabase PostgreSQL (9 Tabel)"]
     API -->|Local Fallback| SQLite["SQLite (comfyair.db)"]
 ```
@@ -40,21 +40,24 @@ flowchart LR
 ## 3. Implementasi Kecerdasan Buatan (Machine Learning)
 
 ### Fitur & Rekayasa Fitur ([thermal.py](../backend/app/services/thermal.py))
-1. `outdoor_temp` (°C)
-2. `humidity` (%)
-3. `hour` (0–23 WIB, merepresentasikan ritme sirkadian)
-4. `mode_encoded` (`ECO=0`, `SLEEP=1`, `COMFORT=2`)
-5. `heat_index_c` (*NOAA Rothfusz Heat Index* yang dihitung dari kombinasi suhu dan kelembapan)
-6. `ac_power_pk` (kapasitas AC dalam satuan PK)
+Model `XGBRegressor` (`v3.2.0-tropical-no-rh-clean`) menggunakan 14 fitur numerik dan konteks iklim tropis dari *ASHRAE Global Thermal Comfort Database II*:
+1. `outdoor_temp`, `temp_anomaly_c`, `cooling_degree_c`, dan `temp_squared` (fitur suhu luar & turunan non-linear).
+2. `air_velocity` (`0,12 m/s`), `clo` (`0,56`), dan `met` (`1,15`) sebagai baseline termal dalam ruang tropis.
+3. Tiga fitur *one-hot* iklim tropis (`climate_Tropical monsoon`, `climate_Tropical rainforest`, `climate_Tropical wet savanna`) dan empat fitur *one-hot* musim (`season_Autumn`, `season_Spring`, `season_Summer`, `season_Winter`).
+4. Penyesuaian *runtime* aplikasi: *offset* mode (`ECO +1,5°C`, `SLEEP +0,5°C`, `COMFORT -0,5°C`), koreksi kelembapan (`>70%`), koreksi panas luar (`>30°C`), serta perhitungan *NOAA Rothfusz Heat Index* (`heat_index_c`).
 
 ### Kalibrasi Umpan Balik Personal (`comfort_feedback`)
-Setiap kali pengguna menekan `Terlalu dingin` (`+1,0°C`), `Pas` (`0,0°C`), atau `Terlalu panas` (`-1,0°C`) di Dasbor, backend menyimpan catatan tersebut pada tabel `comfort_feedback` dan menghitung bias personal teredam yang langsung mengkalibrasi keluaran `GradientBoostingRegressor` pada prediksi berikutnya.
+Setiap kali pengguna menekan `Terlalu dingin` (`+1,0°C`), `Pas` (`0,0°C`), atau `Terlalu panas` (`-1,0°C`) di Dasbor, backend menyimpan catatan tersebut pada tabel `comfort_feedback` dan menghitung bias personal teredam yang langsung mengkalibrasi keluaran `XGBRegressor` pada prediksi berikutnya (`18–27°C`).
 
-### Perbandingan Model (Dataset 2.400 Sampel · 80/20 Split · 5-Fold CV)
+### Perbandingan Model (ASHRAE II · 1.744 Sampel · 80/20 Split · 5-Fold CV)
 
 | Algoritma | CV R² (Mean ± Std) | Test R² | Test MAE (°C) | Test RMSE (°C) | Status |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`GradientBoostingRegressor`** | **0,9720 ± 0,0040** | **0,9740** | **0,1463** | **0,2031** | **Dipilih (`comfyair_model.pkl`)** |
-| `RandomForestRegressor` | 0,9678 ± 0,0041 | 0,9670 | 0,1489 | 0,2288 | Kandidat |
-| `Ridge` | 0,7714 ± 0,0177 | 0,7635 | 0,4904 | 0,6128 | Baseline Linear |
-| `LinearRegression` | 0,7714 ± 0,0177 | 0,7634 | 0,4902 | 0,6129 | Baseline Linear |
+| **`XGBRegressor`** | **0,4594 ± 0,0305** | **0,4658** | **0,8751** | **1,1121** | **Dipilih (`comfyair_model_xgb.pkl`)** |
+| `GradientBoostingRegressor` | 0,4550 ± 0,0433 | 0,4592 | 0,8769 | 1,1190 | Kandidat |
+| `XGBRegressor_Default` | 0,4287 ± 0,0385 | 0,4225 | 0,9042 | 1,1563 | Kandidat |
+| `LinearRegression` | 0,3941 ± 0,0299 | 0,4009 | 0,9286 | 1,1778 | Baseline Linear |
+| `Ridge` | 0,3936 ± 0,0290 | 0,3968 | 0,9334 | 1,1819 | Baseline Linear |
+| `RandomForestRegressor` | 0,4423 ± 0,0355 | 0,3904 | 0,9314 | 1,1881 | Kandidat |
+
+*(Akurasi model aktif `XGBRegressor` pada data uji: **63,0%** prediksi berada dalam `±1,0°C`, **82,2%** dalam `±1,5°C`, dan **100%** konsisten terhadap arah pendinginan.)*

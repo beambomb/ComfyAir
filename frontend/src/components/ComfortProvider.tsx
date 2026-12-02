@@ -15,19 +15,26 @@ import {
   HUMIDITY,
   OUTDOOR,
   clampOutdoor,
+  localRecommendation,
   snapHumidity,
   type Mode,
+  type Recommendation,
 } from "@/lib/comfort";
-import { DEFAULT_CITY, findCity } from "@/lib/cities";
+import { CITIES, DEFAULT_CITY, findCity, type CityInfo } from "@/lib/cities";
 import {
   WS_TELEMETRY_URL,
   fetchBackendWeather,
   fetchHealth,
   fetchMe,
+  fetchPrediction,
   fetchPreferences,
+  fetchWeatherCities,
+  refreshAuthToken,
+  type HealthInfo,
   type UserProfile,
 } from "@/lib/api";
-import { fetchWeatherSnapshot } from "@/lib/weather";
+
+export type ApiLink = "unknown" | "online" | "offline";
 
 export const AUTH_STORAGE_KEY = "comfyair_auth";
 export const THEME_STORAGE_KEY = "comfyair_theme";
@@ -71,8 +78,13 @@ export type AuthState = {
 
 export type ComfortState = {
   city: string;
+  cities: readonly CityInfo[];
   weather: WeatherState;
   controls: Controls;
+  recommendation: Recommendation;
+  apiLink: ApiLink;
+  health: HealthInfo | null;
+  backendOffline: boolean;
   themeMode: ThemeMode;
   auth: AuthState;
   wsConnected: boolean;
@@ -81,6 +93,7 @@ export type ComfortState = {
 
 export type ComfortAction =
   | { type: "city/set"; city: string }
+  | { type: "cities/set"; cities: CityInfo[] }
   | { type: "weather/loading" }
   | {
       type: "weather/live";
@@ -109,10 +122,13 @@ export type ComfortAction =
   | { type: "auth/logout" }
   | { type: "auth/ready" }
   | { type: "ws/set"; connected: boolean }
-  | { type: "feedback/bump" };
+  | { type: "feedback/bump" }
+  | { type: "recommendation/set"; recommendation: Recommendation; apiLink: ApiLink }
+  | { type: "health/set"; health: HealthInfo | null; offline: boolean };
 
 const initialState: ComfortState = {
   city: DEFAULT_CITY,
+  cities: CITIES,
   weather: { status: "loading" },
   controls: {
     outdoorTemp: OUTDOOR.sample,
@@ -125,6 +141,10 @@ const initialState: ComfortState = {
     hoursPerNight: ENERGY.hoursPerNight,
     touched: false,
   },
+  recommendation: localRecommendation(OUTDOOR.sample, DEFAULT_MODE, HUMIDITY.sample),
+  apiLink: "unknown",
+  health: null,
+  backendOffline: false,
   themeMode: "auto",
   auth: {
     status: "guest",
@@ -161,6 +181,8 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
         weather: { status: "loading" },
         controls: { ...controls, simulatedMinutes: null, touched: false },
       };
+    case "cities/set":
+      return { ...state, cities: action.cities };
     case "weather/loading":
       return { ...state, weather: { status: "loading" } };
     case "weather/live": {
@@ -293,6 +315,18 @@ function reducer(state: ComfortState, action: ComfortAction): ComfortState {
       return { ...state, wsConnected: action.connected };
     case "feedback/bump":
       return { ...state, feedbackVersion: state.feedbackVersion + 1 };
+    case "recommendation/set":
+      return {
+        ...state,
+        recommendation: action.recommendation,
+        apiLink: action.apiLink,
+      };
+    case "health/set":
+      return {
+        ...state,
+        health: action.health,
+        backendOffline: action.offline,
+      };
   }
 }
 
@@ -301,6 +335,18 @@ const DispatchContext = createContext<Dispatch<ComfortAction> | null>(null);
 
 export function ComfortProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchWeatherCities(controller.signal)
+      .then((cities) => {
+        if (!controller.signal.aborted && cities.length > 0) {
+          dispatch({ type: "cities/set", cities });
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -322,25 +368,7 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
         });
       })
       .catch(() => {
-        if (controller.signal.aborted) return;
-        fetchWeatherSnapshot(controller.signal, cityInfo)
-          .then((snap) => {
-            if (controller.signal.aborted) return;
-            dispatch({
-              type: "weather/live",
-              city: snap.city,
-              temp: snap.temp,
-              humidity: snap.humidity,
-              weatherCode: snap.weatherCode,
-              isDay: snap.isDay,
-              sunrise: snap.sunrise,
-              sunset: snap.sunset,
-              observedAt: snap.observedAt,
-            });
-          })
-          .catch(() => {
-            if (!controller.signal.aborted) dispatch({ type: "weather/sample" });
-          });
+        if (!controller.signal.aborted) dispatch({ type: "weather/sample" });
       });
 
     return () => controller.abort();
@@ -348,37 +376,71 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    try {
-      const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
-      if (!raw) {
-        dispatch({ type: "auth/ready" });
-        return;
-      }
-      const parsed = JSON.parse(raw) as { accessToken?: string; refreshToken?: string };
-      const access = parsed.accessToken;
-      const refresh = parsed.refreshToken || "";
-      if (!access) {
-        dispatch({ type: "auth/ready" });
-        return;
-      }
+    async function restoreAuth() {
+      try {
+        const raw = window.localStorage.getItem(AUTH_STORAGE_KEY);
+        if (!raw) {
+          if (active) dispatch({ type: "auth/ready" });
+          return;
+        }
+        const parsed = JSON.parse(raw) as { accessToken?: string; refreshToken?: string };
+        const access = parsed.accessToken;
+        const refresh = parsed.refreshToken || "";
+        if (!access && !refresh) {
+          if (active) dispatch({ type: "auth/ready" });
+          return;
+        }
 
-      fetchMe(access)
-        .then(async (user) => {
+        const hydrateSession = async (
+          user: UserProfile,
+          accessToken: string,
+          refreshToken: string,
+        ) => {
           if (!active) return;
-          dispatch({ type: "auth/login", user, accessToken: access, refreshToken: refresh });
-          const pref = await fetchPreferences(access).catch(() => null);
+          dispatch({ type: "auth/login", user, accessToken, refreshToken });
+          const pref = await fetchPreferences(accessToken).catch(() => null);
           if (!active || !pref) return;
           dispatch({ type: "acPower/set", value: pkToKw(pref.ac_power_pk) });
           dispatch({ type: "tariff/set", value: pref.electricity_rate_per_kwh });
           if (pref.preferred_city) dispatch({ type: "city/set", city: pref.preferred_city });
-        })
-        .catch(() => {
+        };
+
+        try {
+          if (!access) throw new Error("missing access token");
+          const user = await fetchMe(access);
+          await hydrateSession(user, access, refresh);
+          return;
+        } catch {
+          if (!active) return;
+          if (refresh) {
+            try {
+              const refreshed = await refreshAuthToken(refresh);
+              if (!active) return;
+              window.localStorage.setItem(
+                AUTH_STORAGE_KEY,
+                JSON.stringify({
+                  accessToken: refreshed.access_token,
+                  refreshToken: refreshed.refresh_token,
+                }),
+              );
+              await hydrateSession(
+                refreshed.user,
+                refreshed.access_token,
+                refreshed.refresh_token,
+              );
+              return;
+            } catch {
+              // Refresh failed, clear stored session below.
+            }
+          }
           window.localStorage.removeItem(AUTH_STORAGE_KEY);
           if (active) dispatch({ type: "auth/ready" });
-        });
-    } catch {
-      dispatch({ type: "auth/ready" });
+        }
+      } catch {
+        if (active) dispatch({ type: "auth/ready" });
+      }
     }
+    void restoreAuth();
     return () => {
       active = false;
     };
@@ -389,14 +451,27 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
 
     fetchHealth(controller.signal)
-      .then(() => {
+      .then((health) => {
         if (controller.signal.aborted) return;
+        dispatch({ type: "health/set", health, offline: false });
         socket = new WebSocket(WS_TELEMETRY_URL);
         socket.onopen = () => dispatch({ type: "ws/set", connected: true });
         socket.onclose = () => dispatch({ type: "ws/set", connected: false });
         socket.onerror = () => dispatch({ type: "ws/set", connected: false });
+        socket.onmessage = (event) => {
+          try {
+            const msg = JSON.parse(String(event.data)) as { type?: string };
+            if (msg?.type === "feedback") {
+              dispatch({ type: "feedback/bump" });
+            }
+          } catch {
+            // Ignore non-JSON frames.
+          }
+        };
       })
       .catch(() => {
+        if (controller.signal.aborted) return;
+        dispatch({ type: "health/set", health: null, offline: true });
         dispatch({ type: "ws/set", connected: false });
       });
 
@@ -407,6 +482,62 @@ export function ComfortProvider({ children }: { children: ReactNode }) {
       }
     };
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetchPrediction(
+        {
+          outdoor_temp: state.controls.outdoorTemp,
+          humidity: state.controls.humidity,
+          mode: state.controls.mode,
+        },
+        controller.signal,
+        state.auth.accessToken,
+      )
+        .then((prediction) => {
+          if (controller.signal.aborted) return;
+          dispatch({
+            type: "recommendation/set",
+            apiLink: "online",
+            recommendation: {
+              setpoint: prediction.recommended_setpoint,
+              savingsPercent: prediction.estimated_savings_percent,
+              source: "api",
+              heatIndexC: prediction.heat_index_c,
+              rawPredictedTemp: prediction.raw_predicted_temp,
+              modelUsed: prediction.model_used,
+              modelR2: prediction.model_r2,
+              personalBiasC: prediction.personal_bias_c,
+              feedbackCount: prediction.feedback_count,
+            },
+          });
+        })
+        .catch(() => {
+          if (controller.signal.aborted) return;
+          dispatch({
+            type: "recommendation/set",
+            apiLink: "offline",
+            recommendation: localRecommendation(
+              state.controls.outdoorTemp,
+              state.controls.mode,
+              state.controls.humidity,
+            ),
+          });
+        });
+    }, 180);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    state.controls.outdoorTemp,
+    state.controls.humidity,
+    state.controls.mode,
+    state.auth.accessToken,
+    state.feedbackVersion,
+  ]);
 
   useEffect(() => {
     try {

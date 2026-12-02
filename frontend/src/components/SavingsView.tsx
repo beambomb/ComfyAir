@@ -20,20 +20,11 @@ import {
   type SavingsLogItem,
 } from "@/lib/api";
 import { kwToPk, useComfortDispatch, useComfortState } from "./ComfortProvider";
-import { useRecommendation } from "./useRecommendation";
 import styles from "./SavingsView.module.css";
 
 export default function SavingsView() {
-  const { city, controls, auth, feedbackVersion } = useComfortState();
+  const { city, controls, auth, recommendation: rec } = useComfortState();
   const dispatch = useComfortDispatch();
-  const { rec } = useRecommendation(
-    controls.outdoorTemp,
-    controls.humidity,
-    controls.mode,
-    controls.acPowerKw,
-    auth.accessToken,
-    feedbackVersion,
-  );
 
   const [period, setPeriod] = useState<PeriodId>("monthly");
   const [tariffDraft, setTariffDraft] = useState<string | null>(null);

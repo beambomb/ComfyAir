@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   fetchComfortFeedback,
-  fetchHealth,
   fetchModelInfo,
   logoutUser,
   type ComfortFeedbackSummary,
-  type HealthInfo,
   type ModelInfo,
 } from "@/lib/api";
 import { formatRupiah } from "@/lib/comfort";
@@ -21,27 +19,22 @@ import {
 import styles from "./AccountView.module.css";
 
 export default function AccountView() {
-  const { city, controls, auth, wsConnected, feedbackVersion } = useComfortState();
+  const {
+    city,
+    controls,
+    auth,
+    wsConnected,
+    feedbackVersion,
+    health,
+    backendOffline,
+  } = useComfortState();
   const dispatch = useComfortDispatch();
 
-  const [health, setHealth] = useState<HealthInfo | null>(null);
   const [modelInfo, setModelInfo] = useState<ModelInfo | null>(null);
   const [feedback, setFeedback] = useState<ComfortFeedbackSummary | null>(null);
-  const [backendOffline, setBackendOffline] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchHealth(controller.signal)
-      .then((h) => {
-        if (!controller.signal.aborted) {
-          setHealth(h);
-          setBackendOffline(false);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setBackendOffline(true);
-      });
-
     fetchModelInfo(controller.signal)
       .then((m) => {
         if (!controller.signal.aborted) setModelInfo(m);

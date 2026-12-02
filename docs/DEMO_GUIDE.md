@@ -31,7 +31,7 @@ Panduan langkah demi langkah untuk menjalankan dan mendemonstrasikan seluruh fit
 ## Alur Demo Langsung (4 Menit)
 
 ### 1. Halaman Dasbor (`/`) — Pilar AI, Kalibrasi, & Jaringan
-1. Tunjukkan angka **Setpoint** hasil prediksi model ML (`GradientBoostingRegressor`) beserta baris info `Indeks panas ...°C`.
+1. Tunjukkan angka **Setpoint** hasil prediksi model ML (`XGBRegressor`) beserta baris info `Indeks panas ...°C`.
 2. Ganti kota pada pemilih **Cuaca** (misal `Yogyakarta` -> `Jakarta`) dan perhatikan data suhu/kelembapan diambil dari endpoint server `/api/v1/weather` dan langsung memperbarui prediksi ML.
 3. Ubah mode (`Hemat`, `Tidur`, `Nyaman`) atau geser tombol `−` / `+` pada suhu & kelembapan untuk memperlihatkan perubahan *setpoint* secara adaptif, lalu tekan `Reset` untuk kembali ke cuaca *live*.
 4. Klik tombol umpan balik **Terlalu dingin** / **Pas** / **Terlalu panas** untuk menunjukkan bagaimana ComfyAir menyimpan preferensi pengguna dan menampilkan penyesuaian `kalibrasi +...°C` langsung pada rekomendasi ML, lalu tekan **Reset kalibrasi** bila ingin mengembalikan ke setelan dasar.
@@ -45,5 +45,5 @@ Panduan langkah demi langkah untuk menjalankan dan mendemonstrasikan seluruh fit
 2. Tunjukkan panel **Informasi Sistem** yang membaca langsung dari `/api/v1/health`, `/api/v1/model/info`, `/api/v1/feedback`, dan `WS /api/v1/ws/telemetry`:
    - Status API & WebSocket **Aktif**
    - IP Klien & *Backend* penyimpanan (`Supabase PostgreSQL` / `SQLite Lokal`)
-   - Kalibrasi ML personal & tabel perbandingan 4 algoritma ML (`GradientBoostingRegressor` R² `0,974`)
+   - Kalibrasi ML personal & tabel perbandingan model ML (`XGBRegressor` Test R² `0,4658`, MAE `0,875°C`, beserta 5 kandidat pembanding)
 3. Kembali ke `/penghematan` dan tekan **Catat penghematan** untuk menyimpan log ke tabel `energy_saving_logs`, lalu buktikan data muncul pada **Riwayat Penghematan** dan bertahan setelah *refresh* browser.

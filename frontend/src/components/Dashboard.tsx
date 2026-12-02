@@ -6,11 +6,9 @@ import {
   submitComfortFeedback,
   type ComfortRating,
 } from "@/lib/api";
-import { CITIES } from "@/lib/cities";
 import { HUMIDITY, MODE_LABEL, MODES, OUTDOOR } from "@/lib/comfort";
 import CelestialArc from "./CelestialArc";
 import { useComfortDispatch, useComfortState } from "./ComfortProvider";
-import { useRecommendation } from "./useRecommendation";
 import styles from "./Dashboard.module.css";
 
 const FEEDBACK_OPTIONS: readonly { rating: ComfortRating; label: string }[] = [
@@ -40,16 +38,16 @@ function currentWibMinutes(): number {
 }
 
 export default function Dashboard() {
-  const { city, weather, controls, auth, feedbackVersion } = useComfortState();
+  const {
+    city,
+    cities,
+    weather,
+    controls,
+    auth,
+    recommendation: rec,
+    apiLink: link,
+  } = useComfortState();
   const dispatch = useComfortDispatch();
-  const { rec, link } = useRecommendation(
-    controls.outdoorTemp,
-    controls.humidity,
-    controls.mode,
-    controls.acPowerKw,
-    auth.accessToken,
-    feedbackVersion,
-  );
 
   const [fbBusy, setFbBusy] = useState(false);
   const [fbNote, setFbNote] = useState<string | null>(null);
@@ -282,7 +280,7 @@ export default function Dashboard() {
                     setSimMode(false);
                   }}
                 >
-                  {CITIES.map((c) => (
+                  {cities.map((c) => (
                     <option key={c.name} value={c.name}>
                       {c.name}
                     </option>
