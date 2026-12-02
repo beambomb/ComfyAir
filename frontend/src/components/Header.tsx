@@ -2,15 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Gauge, LogIn, Shield, User, Zap, type LucideIcon } from "lucide-react";
 import AmbientStatus from "./AmbientStatus";
 import BrandLogo from "./BrandLogo";
 import { useComfortState } from "./ComfortProvider";
 import styles from "./Header.module.css";
 
-const BASE_NAV_ITEMS = [
-  { href: "/", label: "Dasbor" },
-  { href: "/penghematan", label: "Penghematan" },
-] as const;
+type NavItem = {
+  href: string;
+  label: string;
+  Icon: LucideIcon;
+};
+
+const BASE_NAV_ITEMS: readonly NavItem[] = [
+  { href: "/", label: "Dasbor", Icon: Gauge },
+  { href: "/penghematan", label: "Penghematan", Icon: Zap },
+];
 
 function isActive(pathname: string, href: string): boolean {
   const current = pathname.replace(/\/+$/, "") || "/";
@@ -28,12 +35,12 @@ export default function Header() {
 
   const isAdmin = auth.status === "authenticated" && auth.user?.role === "admin";
 
-  const navItems = [
+  const navItems: NavItem[] = [
     ...BASE_NAV_ITEMS,
-    ...(isAdmin ? [{ href: "/admin", label: "Admin" } as const] : []),
+    ...(isAdmin ? [{ href: "/admin", label: "Admin", Icon: Shield }] : []),
     auth.status === "authenticated"
-      ? { href: "/akun", label: "Akun" }
-      : { href: "/login", label: "Masuk" },
+      ? { href: "/akun", label: "Akun", Icon: User }
+      : { href: "/login", label: "Masuk", Icon: LogIn },
   ];
 
   return (
@@ -43,17 +50,23 @@ export default function Header() {
 
         <nav aria-label="Navigasi utama" className={styles.nav}>
           <ul className={styles.navList}>
-            {navItems.map((item) => {
-              const active = isActive(pathname, item.href);
+            {navItems.map(({ href, label, Icon }) => {
+              const active = isActive(pathname, href);
               return (
-                <li key={item.href}>
+                <li key={href}>
                   <Link
-                    href={item.href}
+                    href={href}
                     className={styles.navLink}
                     aria-current={active ? "page" : undefined}
                     data-active={active ? "" : undefined}
                   >
-                    {item.label}
+                    <Icon
+                      className={styles.navIcon}
+                      size={20}
+                      strokeWidth={active ? 2.2 : 1.75}
+                      aria-hidden="true"
+                    />
+                    <span className={styles.navLabel}>{label}</span>
                   </Link>
                 </li>
               );

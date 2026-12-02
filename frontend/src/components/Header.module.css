@@ -24,6 +24,7 @@
 .navLink {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 60px;
   font-size: 0.9375rem;
   font-weight: 500;
@@ -32,11 +33,15 @@
   white-space: nowrap;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
-  transition: color 140ms ease, border-color 140ms ease;
+  transition: color 140ms ease, border-color 140ms ease, transform 80ms ease;
 }
 
 .navLink:hover {
   color: var(--text);
+}
+
+.navLink:active {
+  transform: translateY(1px);
 }
 
 .navLink[data-active] {
@@ -45,58 +50,86 @@
   border-bottom-color: var(--accent);
 }
 
+.navIcon {
+  display: none;
+  flex-shrink: 0;
+}
+
 @media (max-width: 639px) {
   .inner {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
     align-items: center;
-    gap: 0 12px;
-    min-height: 0;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
   }
 
   .brandSlot {
-    grid-column: 1;
-    grid-row: 1;
-    min-height: 48px;
+    min-height: 44px;
   }
 
   .metaSlot {
-    grid-column: 2;
-    grid-row: 1;
-    margin-left: 0;
-    justify-self: end;
+    margin-left: auto;
   }
 
   .nav {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    background-color: var(--bg);
     border-top: 1px solid var(--rule);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
   .navList {
     width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
     display: flex;
     align-items: stretch;
-    justify-content: space-between;
-    gap: 4px;
+    justify-content: center;
+    gap: 0;
   }
 
   .navList > li {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
   }
 
   .navLink {
     width: 100%;
-    min-height: 44px;
+    min-height: 56px;
+    flex-direction: column;
     justify-content: center;
-    padding-inline: 4px;
-    font-size: 0.875rem;
+    gap: 3px;
+    padding: 6px 4px;
+    margin-bottom: 0;
+    border-bottom: 0;
+    border-top: 2px solid transparent;
+    font-size: 0.6875rem;
+  }
+
+  .navLink[data-active] {
+    border-bottom-color: transparent;
+    border-top-color: var(--accent);
+  }
+
+  .navIcon {
+    display: block;
+  }
+
+  .navLabel {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 }
 
-@media (max-width: 420px) {
+@media (prefers-reduced-motion: reduce) {
   .navLink {
-    font-size: 0.8125rem;
+    transition: none;
   }
 }

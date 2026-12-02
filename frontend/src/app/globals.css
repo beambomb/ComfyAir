@@ -86,6 +86,12 @@ body {
   overflow-x: clip;
 }
 
+@media (max-width: 639px) {
+  body:has(header) {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 h1,
 h2,
 h3 {
