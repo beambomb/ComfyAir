@@ -23,7 +23,7 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
 2. **Ketidaknyamanan termal:** Pengaturan suhu AC manual tidak memperhitungkan kombinasi suhu luar, kelembapan tinggi (*heat index*), jam lokal, dan preferensi individu pengguna.
 3. **Biaya perangkat keras *smart thermostat*:** Produk seperti Nest, ecobee, atau pengontrol IR pintar memerlukan perangkat tambahan berbiaya tinggi dan instalasi fisik.
 
-**Solusi ComfyAir:** Aplikasi web SaaS 3 halaman (**Dasbor**, **Penghematan**, **Akun**) tanpa sensor tambahan yang menggabungkan data cuaca multi-kota via Open-Meteo API, model *machine learning* `GradientBoostingRegressor` berbasis *Heat Index* (NOAA) dan ASHRAE 55, kalibrasi preferensi adaptif (`Terlalu dingin` / `Pas` / `Terlalu panas`), serta pencatatan penghematan berbasis *cloud*.
+**Solusi ComfyAir:** Aplikasi web SaaS 3 halaman (**Dasbor**, **Penghematan**, **Akun**) tanpa sensor tambahan yang menggabungkan data cuaca multi-kota via Open-Meteo API, model *machine learning* `XGBRegressor` berbasis *Heat Index* (NOAA) dan ASHRAE Global Thermal Comfort Database II, kalibrasi preferensi adaptif (`Terlalu dingin` / `Pas` / `Terlalu panas`), serta pencatatan penghematan berbasis *cloud*.
 
 ---
 
@@ -37,8 +37,8 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
    - Penyimpanan data terpusat pada **Supabase PostgreSQL** (9 tabel relasional pada [schema.sql](backend/schema.sql)) dengan *fallback* **SQLite lokal** otomatis saat mode luring.
    - Kontainerisasi penuh (`backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`) siap *deploy* pada **Microsoft Azure Web App / Container Apps** milik DTETI FT UGM serta CI/CD GitHub Actions.
 3. **Kecerdasan Buatan**
-   - Pipeline pelatihan [train_model.py](backend/ml/train_model.py) dengan dataset 2.400 sampel kondisi tropis Indonesia (`dataset.csv`), *feature engineering* `heat_index_c` ([thermal.py](backend/app/services/thermal.py)), dan *5-fold cross-validation*.
-   - Pemilihan otomatis model terbaik: **`GradientBoostingRegressor`** (`CV R² = 0,972`, `Test R² = 0,974`, `MAE = 0,146°C`, `RMSE = 0,203°C`) mengungguli `RandomForestRegressor`, `Ridge`, dan `LinearRegression`.
+   - Pipeline pelatihan [train_xgboost.ipynb](backend/ml/train_xgboost.ipynb) dengan dataset ASHRAE Global Thermal Comfort Database II (`ashrae_db2.01.csv.zip`), *feature engineering* termal ([thermal.py](backend/app/services/thermal.py)), dan *cross-validation*.
+   - Model aktif: **`XGBRegressor`** (`CV R² = 0,4594`, `Test R² = 0,4658`, `MAE = 0,8751°C`) yang disimpan pada `comfyair_model_xgb.pkl` dan dipadukan dengan penyesuaian termal aplikasi & kalibrasi pengguna.
    - **Kalibrasi Adaptif Personal:** Umpan balik kenyamanan pengguna disimpan ke tabel `comfort_feedback` dan secara langsung mengkalibrasi prediksi model ML berikutnya.
 
 ---
@@ -53,7 +53,7 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
 | **FR 4** | Dasbor interaktif cuaca *real-time* multi-kota | `GET /api/v1/weather`, `GET /api/v1/weather/cities` | `/` (Dasbor) |
 | **FR 5** | Tampilan hasil rekomendasi suhu otomatis ML | `POST /api/v1/predict`, `GET /api/v1/model/info` | `/` (Dasbor), `/akun` |
 | **FR 6** | Kalibrasi ML adaptif via umpan balik kenyamanan | `POST / GET / DELETE /api/v1/feedback` | `/` (Dasbor), `/akun` |
-| **FR 7** | Kalkulasi rekomendasi suhu optimal ML | `ml_service.predict_setpoint()` (`GradientBoostingRegressor`) | `/` (Dasbor) |
+| **FR 7** | Kalkulasi rekomendasi suhu optimal ML | `ml_service.predict_setpoint()` (`XGBRegressor`) | `/` (Dasbor) |
 | **FR 8** | Filter periode waktu (Harian, Mingguan, Bulanan) | `GET /api/v1/savings/logs?period=daily\|weekly\|monthly` | `/penghematan` |
 | **FR 9** | Kalkulasi & pencatatan penghematan kWh dan Rupiah | `POST / DELETE /api/v1/savings/logs` | `/penghematan` |
 
@@ -61,7 +61,7 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
 
 ## Menjalankan Proyek Secara Lokal
 
-### 1. Backend (FastAPI + scikit-learn)
+### 1. Backend (FastAPI + XGBoost)
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pytest tests -v

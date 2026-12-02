@@ -28,7 +28,7 @@ async def predict_ac_setpoint(
     req: PredictionRequest,
     user: dict[str, Any] | None = Depends(get_optional_user),
 ):
-    """Menghitung rekomendasi suhu AC dinamis via model scikit-learn + kalibrasi personal."""
+    """Menghitung rekomendasi suhu AC dinamis via model XGBoost + kalibrasi personal."""
     user_id = user["user_id"] if user else None
     result = ml_service.predict_setpoint(req, user_id=user_id)
     await telemetry_manager.broadcast(

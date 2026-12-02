@@ -108,4 +108,4 @@ def adaptive_fallback_setpoint(outdoor_temp: float, humidity: float, mode: str) 
     target = TROPICAL_AC_BASELINE_C + compute_application_adjustments(
         outdoor_temp, humidity, mode
     )
-    return int(max(22, min(27, round(target))))
+    return int(max(18, min(27, round(target))))

@@ -192,6 +192,34 @@ class ComfyAirStorage:
         if self._supabase is not None:
             self._ensure_demo_user_in_supabase(demo_id)
 
+    _DEFAULT_PREFS: dict[str, Any] = {
+        "ac_power_pk": 1.0,
+        "electricity_rate_per_kwh": 1444.70,
+        "default_temperature": 24,
+        "preferred_city": "Yogyakarta",
+    }
+
+    def _supa_user_role_id(self) -> str | None:
+        if self._supabase is None:
+            return None
+        role_res = (
+            self._supabase.table("roles")
+            .select("role_id")
+            .eq("name", "user")
+            .limit(1)
+            .execute()
+        )
+        return role_res.data[0]["role_id"] if role_res.data else None
+
+    def _supa_insert(self, table: str, payload: dict[str, Any]) -> dict[str, Any] | None:
+        if self._supabase is None:
+            return None
+        try:
+            res = self._supabase.table(table).insert(payload).execute()
+            return dict(res.data[0]) if res.data else payload
+        except Exception:
+            return None
+
     def _ensure_demo_user_in_supabase(self, sqlite_demo_id: str) -> None:
         """Ensure the seeded demo account exists in Supabase so FK-backed writes succeed."""
         if self._supabase is None:
@@ -206,18 +234,10 @@ class ComfyAirStorage:
             )
             if existing.data:
                 return
-            role_res = (
-                self._supabase.table("roles")
-                .select("role_id")
-                .eq("name", "user")
-                .limit(1)
-                .execute()
-            )
-            role_id = role_res.data[0]["role_id"] if role_res.data else None
             self._supabase.table("users").insert(
                 {
                     "user_id": sqlite_demo_id,
-                    "role_id": role_id,
+                    "role_id": self._supa_user_role_id(),
                     "name": "Tim AB to Z",
                     "email": "demo@comfyair.id",
                     "password_hash": hash_password("comfyair123"),
@@ -225,13 +245,7 @@ class ComfyAirStorage:
                 }
             ).execute()
             self._supabase.table("user_preferences").insert(
-                {
-                    "user_id": sqlite_demo_id,
-                    "ac_power_pk": 1.0,
-                    "electricity_rate_per_kwh": 1444.70,
-                    "default_temperature": 24,
-                    "preferred_city": "Yogyakarta",
-                }
+                {"user_id": sqlite_demo_id, **self._DEFAULT_PREFS}
             ).execute()
         except Exception:
             pass
@@ -260,14 +274,15 @@ class ComfyAirStorage:
         user["is_verified"] = bool(user.get("is_verified", 0))
         return user
 
-    def get_user_by_email(self, email: str) -> dict[str, Any] | None:
-        norm = email.strip().lower()
+    def _get_user(self, column: str, value: str) -> dict[str, Any] | None:
+        if column not in ("email", "user_id"):
+            raise ValueError(f"Unsupported user lookup column: {column}")
         if self._supabase is not None:
             try:
                 res = (
                     self._supabase.table("users")
                     .select("*, roles(name)")
-                    .eq("email", norm)
+                    .eq(column, value)
                     .limit(1)
                     .execute()
                 )
@@ -279,29 +294,14 @@ class ComfyAirStorage:
             except Exception:
                 pass
         with self._connect() as conn:
-            row = conn.execute("SELECT * FROM users WHERE email = ?", (norm,)).fetchone()
+            row = conn.execute(f"SELECT * FROM users WHERE {column} = ?", (value,)).fetchone()
             return self._attach_role(conn, row)
 
+    def get_user_by_email(self, email: str) -> dict[str, Any] | None:
+        return self._get_user("email", email.strip().lower())
+
     def get_user_by_id(self, user_id: str) -> dict[str, Any] | None:
-        if self._supabase is not None:
-            try:
-                res = (
-                    self._supabase.table("users")
-                    .select("*, roles(name)")
-                    .eq("user_id", user_id)
-                    .limit(1)
-                    .execute()
-                )
-                if res.data:
-                    u = dict(res.data[0])
-                    roles_obj = u.pop("roles", None)
-                    u["role"] = roles_obj["name"] if isinstance(roles_obj, dict) else "user"
-                    return u
-            except Exception:
-                pass
-        with self._connect() as conn:
-            row = conn.execute("SELECT * FROM users WHERE user_id = ?", (user_id,)).fetchone()
-            return self._attach_role(conn, row)
+        return self._get_user("user_id", user_id)
 
     def create_user(self, name: str, email: str, password_hash: str) -> dict[str, Any]:
         norm = email.strip().lower()
@@ -309,20 +309,12 @@ class ComfyAirStorage:
         user_id = str(uuid.uuid4())
         if self._supabase is not None:
             try:
-                role_res = (
-                    self._supabase.table("roles")
-                    .select("role_id")
-                    .eq("name", "user")
-                    .limit(1)
-                    .execute()
-                )
-                role_id = role_res.data[0]["role_id"] if role_res.data else None
                 res = (
                     self._supabase.table("users")
                     .insert(
                         {
                             "user_id": user_id,
-                            "role_id": role_id,
+                            "role_id": self._supa_user_role_id(),
                             "name": name.strip(),
                             "email": norm,
                             "password_hash": password_hash,
@@ -332,13 +324,7 @@ class ComfyAirStorage:
                     .execute()
                 )
                 self._supabase.table("user_preferences").insert(
-                    {
-                        "user_id": user_id,
-                        "ac_power_pk": 1.0,
-                        "electricity_rate_per_kwh": 1444.70,
-                        "default_temperature": 24,
-                        "preferred_city": "Yogyakarta",
-                    }
+                    {"user_id": user_id, **self._DEFAULT_PREFS}
                 ).execute()
                 if res.data:
                     created = dict(res.data[0])
@@ -378,26 +364,15 @@ class ComfyAirStorage:
             "created_at": now,
             "expires_at": expires,
         }
-        if self._supabase is not None:
-            try:
-                self._supabase.table("sessions").insert(payload).execute()
-                return payload
-            except Exception:
-                pass
+        if self._supa_insert("sessions", payload) is not None:
+            return payload
         with self._connect() as conn:
             conn.execute(
                 """
                 INSERT INTO sessions (session_id, user_id, ip_address, user_agent, created_at, expires_at)
                 VALUES (?, ?, ?, ?, ?, ?)
                 """,
-                (
-                    session_id,
-                    user_id,
-                    payload["ip_address"],
-                    payload["user_agent"],
-                    now,
-                    expires,
-                ),
+                (session_id, user_id, payload["ip_address"], payload["user_agent"], now, expires),
             )
         return payload
 
@@ -412,12 +387,8 @@ class ComfyAirStorage:
             "created_at": now,
             "expires_at": expires_at,
         }
-        if self._supabase is not None:
-            try:
-                self._supabase.table("refresh_tokens").insert(payload).execute()
-                return payload
-            except Exception:
-                pass
+        if self._supa_insert("refresh_tokens", payload) is not None:
+            return payload
         with self._connect() as conn:
             conn.execute(
                 """
@@ -576,13 +547,9 @@ class ComfyAirStorage:
             "delta_c": float(delta_c),
             "created_at": now,
         }
-        if self._supabase is not None:
-            try:
-                res = self._supabase.table("comfort_feedback").insert(payload).execute()
-                if res.data:
-                    return dict(res.data[0])
-            except Exception:
-                pass
+        supa_row = self._supa_insert("comfort_feedback", payload)
+        if supa_row is not None:
+            return supa_row
 
         with self._connect() as conn:
             valid_user_id = None
@@ -697,12 +664,9 @@ class ComfyAirStorage:
             "weather_condition": weather_condition,
             "recorded_at": now,
         }
-        if self._supabase is not None:
-            try:
-                self._supabase.table("weather_data").insert(payload).execute()
-                return payload
-            except Exception:
-                pass
+        supa_row = self._supa_insert("weather_data", payload)
+        if supa_row is not None:
+            return supa_row
         with self._connect() as conn:
             conn.execute(
                 """
@@ -738,12 +702,9 @@ class ComfyAirStorage:
             "mode": mode,
             "created_at": now,
         }
-        if self._supabase is not None:
-            try:
-                self._supabase.table("temperature_recommendations").insert(payload).execute()
-                return payload
-            except Exception:
-                pass
+        supa_row = self._supa_insert("temperature_recommendations", payload)
+        if supa_row is not None:
+            return supa_row
         with self._connect() as conn:
             valid_user_id = None
             if user_id:
@@ -828,13 +789,9 @@ class ComfyAirStorage:
             "saved_cost_idr": round(float(saved_cost_idr), 2),
             "created_at": now,
         }
-        if self._supabase is not None:
-            try:
-                res = self._supabase.table("energy_saving_logs").insert(payload).execute()
-                if res.data:
-                    return dict(res.data[0])
-            except Exception:
-                pass
+        supa_row = self._supa_insert("energy_saving_logs", payload)
+        if supa_row is not None:
+            return supa_row
         with self._connect() as conn:
             conn.execute(
                 """

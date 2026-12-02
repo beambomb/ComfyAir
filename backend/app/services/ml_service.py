@@ -1,9 +1,8 @@
-"""ML inference service with trained scikit-learn model and adaptive user calibration."""
+"""ML inference service with trained XGBoost model and adaptive user calibration."""
 
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -24,7 +23,6 @@ from app.services.thermal import (
 MODELS_DIR = Path(__file__).resolve().parents[2] / "ml_models"
 MODEL_PATH = MODELS_DIR / "comfyair_model_xgb.pkl"
 METADATA_PATH = MODELS_DIR / "model_metadata_xgb.json"
-WIB = timezone(timedelta(hours=7))
 
 MODE_DESCRIPTIONS = {
     "ECO": "Efisiensi energi optimal dengan beban kompresor minimal",
@@ -76,7 +74,6 @@ class MLService:
     def predict_setpoint(
         self, req: PredictionRequest, user_id: str | None = None
     ) -> PredictionResponse:
-        hour = req.hour if req.hour is not None else datetime.now(WIB).hour
         heat_index = compute_heat_index_c(req.outdoor_temp, req.humidity)
 
         model_used = self.metadata.get("model_name", "XGBRegressor")
