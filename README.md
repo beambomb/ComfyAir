@@ -47,7 +47,7 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
 
 | Kode | Kebutuhan Fungsional | Endpoint Backend | Halaman Frontend |
 | :--- | :--- | :--- | :--- |
-| **FR 1** | Autentikasi & manajemen akun pengguna | `POST /api/v1/auth/register`, `login`, `refresh`, `logout`, `GET /me` | `/akun` |
+| **FR 1** | Autentikasi & manajemen akun pengguna | `POST /api/v1/auth/register`, `login`, `refresh`, `logout`, `GET /me` | `/login`, `/akun` |
 | **FR 2** | Pengelolaan profil AC (PK), tarif listrik, & kota | `GET / PUT /api/v1/preferences` | `/penghematan`, `/akun` |
 | **FR 3** | Ringkasan status & kontrol utama AC | `POST /api/v1/predict` | `/` (Dasbor) |
 | **FR 4** | Dasbor interaktif cuaca *real-time* multi-kota | `GET /api/v1/weather`, `GET /api/v1/weather/cities` | `/` (Dasbor) |
@@ -73,6 +73,7 @@ Dokumentasi Swagger interaktif tersedia di `http://localhost:8000/docs`.
 ```powershell
 cd frontend
 npm ci
+npm test
 npm run dev
 ```
 Aplikasi web berjalan di `http://localhost:3000`.
