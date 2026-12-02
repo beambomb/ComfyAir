@@ -67,12 +67,13 @@ export function computeHeatIndexC(tempC: number, humidity: number): number {
   return Math.round((((hiF - 32) * 5) / 9) * 10) / 10;
 }
 
-const MODE_OFFSET: Record<Mode, number> = { ECO: 1.5, SLEEP: 1.0, COMFORT: -0.5 };
+const MODE_OFFSET: Record<Mode, number> = { ECO: 1.5, SLEEP: 0.5, COMFORT: -0.5 };
 
 export function adaptiveSetpoint(outdoorTemp: number, mode: Mode, humidity: number = HUMIDITY.sample): number {
-  const base = 17.8 + 0.31 * outdoorTemp;
-  const humidityAdj = -0.025 * Math.max(0, humidity - 65);
-  const target = base + humidityAdj + MODE_OFFSET[mode];
+  const base = 24.5;
+  const humidityAdj = -0.03 * Math.max(0, humidity - 70);
+  const heatGainAdj = -0.12 * Math.max(0, outdoorTemp - 30);
+  const target = base + humidityAdj + heatGainAdj + MODE_OFFSET[mode];
   return Math.trunc(Math.max(22, Math.min(27, pythonRound(target))));
 }
 

@@ -85,14 +85,27 @@ def build_feature_vector(
     ]
 
 
+# Tropical AC ASHRAE II outdoor_temp bounds observed during training (min 25.9 C, max 38.1 C).
+TRAIN_OUTDOOR_MIN_C = 25.9
+TRAIN_OUTDOOR_MAX_C = 38.1
+TROPICAL_AC_BASELINE_C = 24.5
+
+
+def compute_application_adjustments(outdoor_temp: float, humidity: float, mode: str) -> float:
+    """Apply mode offset, tropical >70% RH dehumidification, and >30 C heat-gain offset."""
+    humidity_adj = -0.03 * max(0.0, float(humidity) - 70.0)
+    heat_gain_adj = -0.12 * max(0.0, float(outdoor_temp) - 30.0)
+    return MODE_ADJUSTMENTS.get(mode, 0.0) + humidity_adj + heat_gain_adj
+
+
+def clamp_model_outdoor_temp(outdoor_temp: float) -> float:
+    """Keep tree model input inside observed training support to avoid boundary jumps."""
+    return max(TRAIN_OUTDOOR_MIN_C, min(TRAIN_OUTDOOR_MAX_C, float(outdoor_temp)))
+
+
 def adaptive_fallback_setpoint(outdoor_temp: float, humidity: float, mode: str) -> int:
-    """ASHRAE 55 adaptive comfort fallback with tropical humidity compensation."""
-    base = 17.8 + (0.31 * outdoor_temp)
-    humidity_adj = -0.025 * max(0.0, humidity - 65.0)
-    if mode == "ECO":
-        target = base + humidity_adj + 1.5
-    elif mode == "SLEEP":
-        target = base + humidity_adj + 1.0
-    else:
-        target = base + humidity_adj - 0.5
+    """Tropical AC comfort fallback anchored at empirical 24.5 C AC neutral baseline."""
+    target = TROPICAL_AC_BASELINE_C + compute_application_adjustments(
+        outdoor_temp, humidity, mode
+    )
     return int(max(22, min(27, round(target))))

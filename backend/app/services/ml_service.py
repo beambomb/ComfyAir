@@ -14,9 +14,10 @@ from app.core.storage import get_storage
 from app.schemas.prediction import PredictionRequest, PredictionResponse
 from app.services.thermal import (
     FEATURE_NAMES,
-    MODE_ADJUSTMENTS,
     adaptive_fallback_setpoint,
     build_feature_vector,
+    clamp_model_outdoor_temp,
+    compute_application_adjustments,
     compute_heat_index_c,
 )
 
@@ -87,15 +88,17 @@ class MLService:
         except Exception:
             personal_bias_c, feedback_count = (0.0, 0)
 
-        humidity_adj = -0.03 * max(0.0, float(req.humidity) - 70.0)
-
         if self.model is not None:
             try:
-                features = build_feature_vector(outdoor_temp=req.outdoor_temp)
+                features = build_feature_vector(
+                    outdoor_temp=clamp_model_outdoor_temp(req.outdoor_temp)
+                )
                 base_pred = float(
                     self.model.predict(np.asarray([features], dtype=np.float64))[0]
                 )
-                raw_pred = base_pred + MODE_ADJUSTMENTS.get(req.mode, 0.0) + humidity_adj
+                raw_pred = base_pred + compute_application_adjustments(
+                    req.outdoor_temp, req.humidity, req.mode
+                )
             except Exception:
                 raw_pred = float(
                     adaptive_fallback_setpoint(req.outdoor_temp, req.humidity, req.mode)
