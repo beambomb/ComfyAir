@@ -85,9 +85,9 @@ def build_feature_vector(
     ]
 
 
-# Tropical AC ASHRAE II outdoor_temp bounds observed during training (min 25.9 C, max 38.1 C).
+# Tropical AC ASHRAE II outdoor_temp dense support bounds (final sparse >38.0 C leaf jumps upward).
 TRAIN_OUTDOOR_MIN_C = 25.9
-TRAIN_OUTDOOR_MAX_C = 38.1
+TRAIN_OUTDOOR_MAX_C = 38.0
 TROPICAL_AC_BASELINE_C = 24.5
 
 

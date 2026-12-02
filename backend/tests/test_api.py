@@ -227,11 +227,15 @@ def test_extreme_outdoor_heat_does_not_raise_setpoint(client: TestClient):
         "/api/v1/predict",
         json={"outdoor_temp": 30.0, "humidity": 65.0, "mode": "COMFORT", "hour": 14},
     )
+    at_35 = client.post(
+        "/api/v1/predict",
+        json={"outdoor_temp": 35.0, "humidity": 65.0, "mode": "COMFORT", "hour": 14},
+    )
     at_40 = client.post(
         "/api/v1/predict",
         json={"outdoor_temp": 40.0, "humidity": 65.0, "mode": "COMFORT", "hour": 14},
     )
-    assert at_30.status_code == 200 and at_40.status_code == 200
-    p30, p40 = at_30.json(), at_40.json()
-    assert p40["raw_predicted_temp"] < p30["raw_predicted_temp"]
-    assert p40["recommended_setpoint"] <= p30["recommended_setpoint"]
+    assert at_30.status_code == 200 and at_35.status_code == 200 and at_40.status_code == 200
+    p30, p35, p40 = at_30.json(), at_35.json(), at_40.json()
+    assert p40["raw_predicted_temp"] < p35["raw_predicted_temp"] < p30["raw_predicted_temp"]
+    assert p40["recommended_setpoint"] <= p35["recommended_setpoint"] <= p30["recommended_setpoint"]
