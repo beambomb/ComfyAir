@@ -18,10 +18,10 @@
   gap: 6px;
   min-height: 30px;
   padding: 0 9px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--input-border);
   border-radius: 999px;
   background-color: var(--surface-muted);
-  color: var(--text-secondary);
+  color: var(--text);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -31,6 +31,7 @@
 
 .themeToggle:hover {
   border-color: var(--rule-strong);
+  background-color: var(--surface-hover);
   color: var(--text);
 }
 

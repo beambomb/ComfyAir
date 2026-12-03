@@ -1,4 +1,4 @@
-name: Deploy frontend to GitHub Pages
+name: Deploy documentation to GitHub Pages
 
 on:
   # Publish on every push to main...
@@ -21,28 +21,20 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Build documentation site with Jekyll
+        uses: actions/jekyll-build-pages@v1
         with:
-          node-version: 20.x
-          cache: "npm"
-          cache-dependency-path: frontend/package-lock.json
-      - name: Install dependencies
-        run: npm ci
-      - name: Build static export
-        run: npm run build
-      - name: Disable Jekyll processing
-        # Keeps GitHub from stripping Next's _next/ asset folder.
-        run: touch out/.nojekyll
+          source: ./docs
+          destination: ./_site
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend/out
+          path: ./_site
 
   deploy:
     needs: build

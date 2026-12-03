@@ -11,8 +11,8 @@ Solusi web berbasis **Jaringan Komputer**, **Komputasi Awan**, dan **Kecerdasan 
 | Nama | NIM | Peran | Tanggung Jawab Utama |
 | :--- | :--- | :--- | :--- |
 | **Arnold Gavrael Bonardo Situmorang** *(Ketua)* | `24/539797/TK/59872` | Project Manager (PM) & Software Engineer (SE) | Perencanaan proyek, arsitektur sistem, integrasi backend/frontend |
-| **Zakhrova Salsabila** | `24/534625/TK/59268` | UI/UX Designer (UXD) & AI Engineer (AIE) | Antarmuka web 3 halaman, dataset termal, pelatihan & kalibrasi model ML |
-| **Johannes De Deo Dimas Aryobimo** | `24/540351/TK/59948` | Cloud Engineer (CE) & Software Engineer (SE) | Skema basis data relasional, Docker, CI/CD, deployment Azure |
+| **Zakhrova Salsabila** | `24/534625/TK/59268` | UI/UX Designer (UXD) & AI Engineer (AIE) | Antarmuka web 5 halaman, dataset termal, pelatihan & kalibrasi model ML |
+| **Johannes De Deo Dimas Aryobimo** | `24/540351/TK/59948` | Cloud Engineer (CE) & Software Engineer (SE) | Skema basis data relasional, Docker, CI/CD, deployment AWS |
 
 ---
 
@@ -23,7 +23,7 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
 2. **Ketidaknyamanan termal:** Pengaturan suhu AC manual tidak memperhitungkan kombinasi suhu luar, kelembapan tinggi (*heat index*), jam lokal, dan preferensi individu pengguna.
 3. **Biaya perangkat keras *smart thermostat*:** Produk seperti Nest, ecobee, atau pengontrol IR pintar memerlukan perangkat tambahan berbiaya tinggi dan instalasi fisik.
 
-**Solusi ComfyAir:** Aplikasi web SaaS 3 halaman (**Dasbor**, **Penghematan**, **Akun**) tanpa sensor tambahan yang menggabungkan data cuaca multi-kota via Open-Meteo API, model *machine learning* `XGBRegressor` berbasis *Heat Index* (NOAA) dan ASHRAE Global Thermal Comfort Database II, kalibrasi preferensi adaptif (`Terlalu dingin` / `Pas` / `Terlalu panas`), serta pencatatan penghematan berbasis *cloud*.
+**Solusi ComfyAir:** Aplikasi web SaaS 5 halaman (**Dasbor**, **Jadwal Tidur**, **Penghematan**, **Admin**, **Akun**) serta halaman `/login` dua peran (`demo@comfyair.id` & `admin@comfyair.id`) tanpa sensor tambahan yang menggabungkan data cuaca multi-kota via Open-Meteo API, model *machine learning* `XGBRegressor` berbasis *Heat Index* (NOAA) dan ASHRAE Global Thermal Comfort Database II, kalibrasi preferensi adaptif (`Too cold` / `Just right` / `Too warm`), pelacak utang tidur (`/jadwal`), pencatatan penghematan berbasis *cloud*, dan console admin (`/admin`).
 
 ---
 
@@ -34,8 +34,8 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
    - Kanal **WebSocket** (`WS /api/v1/ws/telemetry`) untuk sinkronisasi telemetri prediksi dan umpan balik secara *real-time*.
    - Middleware observabilitas `X-Process-Time-Ms`, inspeksi header `X-Forwarded-For` untuk identifikasi IP klien, serta konfigurasi CORS terukur.
 2. **Komputasi Awan**
-   - Penyimpanan data terpusat pada **Supabase PostgreSQL** (9 tabel relasional pada [schema.sql](backend/schema.sql)) dengan *fallback* **SQLite lokal** otomatis saat mode luring.
-   - Kontainerisasi penuh (`backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`) siap *deploy* pada **Microsoft Azure Web App / Container Apps** milik DTETI FT UGM serta CI/CD GitHub Actions.
+   - Penyimpanan data terpusat pada **Supabase PostgreSQL** (10 tabel relasional pada [schema.sql](backend/schema.sql), termasuk `sleep_schedules`) dengan *fallback* **SQLite lokal** otomatis saat mode luring.
+   - Kontainerisasi penuh (`backend/Dockerfile`, `frontend/Dockerfile`, `docker-compose.yml`) siap *deploy* pada **Amazon Web Services (EC2 IaaS / App Runner)** via `deploy-aws.yml`, serta **GitHub Pages** (`deploy-pages.yml`) untuk mempublikasikan ringkasan proyek dan dokumentasi (`docs/`).
 3. **Kecerdasan Buatan**
    - Pipeline pelatihan [train_xgboost.ipynb](backend/ml/train_xgboost.ipynb) dengan dataset ASHRAE Global Thermal Comfort Database II (`ashrae_db2.01.csv.zip`), *feature engineering* termal ([thermal.py](backend/app/services/thermal.py)), dan *cross-validation*.
    - Model aktif: **`XGBRegressor`** (`CV R² = 0,4594`, `Test R² = 0,4658`, `MAE = 0,8751°C`) yang disimpan pada `comfyair_model_xgb.pkl` dan dipadukan dengan penyesuaian termal aplikasi & kalibrasi pengguna.
@@ -56,6 +56,10 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
 | **FR 7** | Kalkulasi rekomendasi suhu optimal ML | `ml_service.predict_setpoint()` (`XGBRegressor`) | `/` (Dasbor) |
 | **FR 8** | Filter periode waktu (Harian, Mingguan, Bulanan) | `GET /api/v1/savings/logs?period=daily\|weekly\|monthly` | `/penghematan` |
 | **FR 9** | Kalkulasi & pencatatan penghematan kWh dan Rupiah | `POST / DELETE /api/v1/savings/logs` | `/penghematan` |
+
+**Fitur Tambahan & Kredensial Demo:**
+- **Pelacak Utang Tidur (`/jadwal`) & Console Admin (`/admin`):** Manajemen target tidur (`GET / PUT /api/v1/sleep-schedule`) serta pemantauan log dan manajemen pengguna oleh admin (`GET /api/v1/admin/users`, `GET /api/v1/admin/savings/logs`, `DELETE /api/v1/admin/users/{user_id}`).
+- **Akun Demo Siap Pakai:** User Demo (`demo@comfyair.id` / `comfyair123`) dan Admin Demo (`admin@comfyair.id` / `admin123`).
 
 ---
 
@@ -90,5 +94,5 @@ docker compose up --build
 - [Lean Canvas & Analisis Kompetitor](docs/LEAN_CANVAS.md)
 - [Arsitektur Sistem, Jaringan, Cloud, & ML](docs/ARCHITECTURE.md)
 - [Panduan Demo & Pengujian](docs/DEMO_GUIDE.md)
-- [Panduan Deployment Azure](docs/AZURE_DEPLOYMENT.md)
+- [Panduan Deployment AWS & IaaS](docs/AWS_DEPLOYMENT.md)
 - [Dokumentasi Perancangan SDLC](docs/index.md)

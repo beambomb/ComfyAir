@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if page.title %}{{ page.title }} — {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ site.description }}">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F4F7FA;
+      --surface-alt: #E6EEF4;
+      --primary: #01416B;
+      --primary-hover: #1D4F80;
+      --accent: #FDD402;
+      --text: #0F1E2E;
+      --muted: #475A6E;
+      --border: #D2DCE6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Calibri", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .top-accent {
+      height: 5px;
+      background: var(--accent);
+    }
+
+    .site-header {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-bottom: 1px solid #0E2F4C;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.25rem 1.25rem 0.9rem;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .site-title {
+      font-family: "Trebuchet MS", "Calibri", system-ui, sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .site-subtitle {
+      font-size: 0.92rem;
+      color: #D9E6F2;
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .site-nav a {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .site-nav a:hover {
+      background: var(--primary-hover);
+      border-color: var(--accent);
+    }
+
+    .site-nav a.active {
+      background: var(--accent);
+      color: var(--primary);
+      border-color: var(--accent);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Trebuchet MS", "Calibri", system-ui, sans-serif;
+      color: var(--primary);
+      line-height: 1.3;
+      margin-top: 1.8rem;
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-top: 0;
+      padding-bottom: 0.5rem;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    a {
+      color: var(--primary);
+    }
+
+    a:hover {
+      color: var(--primary-hover);
+    }
+
+    blockquote {
+      margin: 1rem 0;
+      padding: 0.75rem 1.1rem;
+      background: var(--surface);
+      border-left: 4px solid var(--accent);
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.1rem 0 1.5rem;
+      font-size: 0.96rem;
+    }
+
+    th, td {
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: var(--surface);
+    }
+
+    code {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      padding: 0.12rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 1.75rem 0;
+    }
+
+    .mermaid {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin: 1rem 0 1.5rem;
+      overflow-x: auto;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-accent"></div>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a class="site-title" href="{{ site.baseurl }}/">ComfyAir</a>
+        <span class="site-subtitle">Kelompok AB to Z · Senior Project TI · DTETI FT UGM</span>
+      </div>
+      <nav class="site-nav" aria-label="Navigasi Dokumentasi">
+        <a href="{{ site.baseurl }}/" {% if page.url == "/" or page.url == "/index.html" %}class="active"{% endif %}>Overview</a>
+        <a href="{{ site.baseurl }}/ARCHITECTURE.html" {% if page.url == "/ARCHITECTURE.html" %}class="active"{% endif %}>Arsitektur</a>
+        <a href="{{ site.baseurl }}/DEMO_GUIDE.html" {% if page.url == "/DEMO_GUIDE.html" %}class="active"{% endif %}>Panduan Demo</a>
+        <a href="{{ site.baseurl }}/AWS_DEPLOYMENT.html" {% if page.url == "/AWS_DEPLOYMENT.html" %}class="active"{% endif %}>Deploy AWS &amp; IaaS</a>
+        <a href="{{ site.baseurl }}/LEAN_CANVAS.html" {% if page.url == "/LEAN_CANVAS.html" %}class="active"{% endif %}>Lean Canvas</a>
+        <a href="https://github.com/beambomb/ComfyAir" target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {{ content }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>ComfyAir · Kelompok AB to Z · Departemen Teknik Elektro dan Teknologi Informasi, FT UGM</span>
+      <span><a href="https://github.com/beambomb/ComfyAir" target="_blank" rel="noopener noreferrer">github.com/beambomb/ComfyAir</a></span>
+    </div>
+  </footer>
+
+  <script type="module">
+    const mermaidBlocks = document.querySelectorAll('pre > code.language-mermaid');
+    if (mermaidBlocks.length > 0) {
+      mermaidBlocks.forEach((code) => {
+        const div = document.createElement('div');
+        div.className = 'mermaid';
+        div.textContent = code.textContent;
+        code.parentElement.replaceWith(div);
+      });
+      const { default: mermaid } = await import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs');
+      mermaid.initialize({ startOnLoad: true, theme: 'default' });
+      await mermaid.run();
+    }
+  </script>
+</body>
+</html>

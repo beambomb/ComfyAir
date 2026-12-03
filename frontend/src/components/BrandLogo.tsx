@@ -19,7 +19,7 @@ export default function BrandLogo({
         aria-hidden="true"
         focusable="false"
       >
-        <rect width="32" height="32" rx="7" fill="#0057d9" />
+        <rect width="32" height="32" rx="7" fill="var(--accent)" />
         <path
           d="M17.2 11.6a6.2 6.2 0 1 0 0 8.8"
           fill="none"

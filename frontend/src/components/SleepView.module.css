@@ -28,7 +28,7 @@
 }
 
 .scoreReadout strong {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .sleepGrid {
@@ -82,8 +82,8 @@
 
 .fieldControl:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 1px var(--accent-text);
 }
 
 .chartSection {
@@ -144,7 +144,8 @@
   width: 100%;
   height: 12px;
   border-radius: 6px;
-  background-color: var(--surface-muted);
+  background-color: var(--surface-track);
+  border: 1px solid var(--rule);
   overflow: hidden;
 }
 
@@ -152,7 +153,7 @@
   position: relative;
   height: 100%;
   border-radius: 6px;
-  background-color: var(--accent);
+  background-color: var(--accent-text);
   transition: width 220ms ease;
   z-index: 1;
 }
@@ -165,8 +166,8 @@
     -45deg,
     transparent,
     transparent 4px,
-    rgba(148, 163, 184, 0.3) 4px,
-    rgba(148, 163, 184, 0.3) 8px
+    var(--deficit-stripe) 4px,
+    var(--deficit-stripe) 8px
   );
 }
 
@@ -176,7 +177,7 @@
   bottom: 0;
   width: 0;
   border-left: 2px solid var(--text);
-  opacity: 0.75;
+  opacity: 0.95;
   pointer-events: none;
   z-index: 2;
 }
@@ -214,8 +215,16 @@
   transition: background-color 120ms ease, transform 80ms ease;
 }
 
+.stepperBtn:first-child {
+  border-right: 1px solid var(--rule);
+}
+
+.stepperBtn:last-child {
+  border-left: 1px solid var(--rule);
+}
+
 .stepperBtn:hover:not(:disabled) {
-  background-color: var(--surface-muted);
+  background-color: var(--surface-hover);
 }
 
 .stepperBtn:active:not(:disabled) {
@@ -223,7 +232,8 @@
 }
 
 .stepperBtn:disabled {
-  opacity: 0.35;
+  color: var(--text-muted);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -273,7 +283,7 @@
   border: 1.5px solid var(--accent);
   border-radius: var(--radius);
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -290,7 +300,7 @@
 }
 
 .primaryBtn:disabled {
-  opacity: 0.55;
+  opacity: 0.7;
   cursor: default;
 }
 
@@ -298,15 +308,11 @@
   margin-top: 10px;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .notice[data-tone="error"] {
-  color: #b91c1c;
-}
-
-:global(:root[data-theme="dark"]) .notice[data-tone="error"] {
-  color: #f87171;
+  color: var(--danger-text);
 }
 
 .guestNote {
@@ -316,12 +322,13 @@
 }
 
 .inlineLink {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   text-decoration: none;
 }
 
 .inlineLink:hover {
+  color: var(--accent-text-hover);
   text-decoration: underline;
 }
 
@@ -332,7 +339,7 @@
   display: flex;
   flex-direction: column;
   min-height: 360px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius);
   background-color: var(--bg);
   overflow: hidden;
@@ -358,7 +365,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--accent);
+  background-color: var(--accent-text);
 }
 
 .aiSlotLabel {
@@ -385,6 +392,7 @@
   align-self: flex-start;
   max-width: 92%;
   padding: 12px 14px;
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
   background-color: var(--surface-muted);
   display: flex;
@@ -402,19 +410,20 @@
   align-self: flex-start;
   min-height: 40px;
   padding: 0 14px;
-  border: 1px solid var(--accent);
+  border: 1.5px solid var(--accent-text);
   border-radius: var(--radius);
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, transform 80ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
 }
 
 .aiActionBtn:hover {
   background-color: var(--accent);
-  color: #ffffff;
+  border-color: var(--accent);
+  color: var(--accent-fg);
 }
 
 .aiActionBtn:active {
@@ -425,11 +434,11 @@
   min-height: 48px;
   padding: 0 14px;
   border-top: 1px solid var(--rule);
+  background-color: var(--surface-muted);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  opacity: 0.72;
 }
 
 .aiPromptPlaceholder {
@@ -439,8 +448,9 @@
 
 .chatSendBadge {
   padding: 4px 10px;
+  border: 1px solid var(--input-border);
   border-radius: var(--radius);
-  background-color: var(--surface-muted);
+  background-color: var(--bg);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-secondary);

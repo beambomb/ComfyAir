@@ -4,40 +4,69 @@
   padding: 16px 18px 13px;
   margin-bottom: 14px;
   border-radius: 10px;
-  border: 1px solid #e2e8f0;
+  --arc-horizon: rgba(15, 23, 42, 0.32);
+  --arc-orbit: rgba(180, 83, 9, 0.45);
+  --arc-active: #d97706;
+  --arc-endpoint-start: #d97706;
+  --arc-endpoint-end: #ea580c;
+  --arc-cloud-fill: rgba(255, 255, 255, 0.92);
+  --arc-cloud-stroke: rgba(71, 85, 105, 0.5);
+  --arc-rain: #1d4ed8;
+  border: 1px solid #94a3b8;
   background: linear-gradient(175deg, #e0f2fe 0%, #f8fafc 70%, #ffffff 100%);
   transition: background 450ms ease, border-color 450ms ease, box-shadow 450ms ease;
 }
 
 .arcCard[data-phase="dawn"] {
   background: linear-gradient(175deg, #dbeafe 0%, #fde68a 55%, #fff7ed 100%);
-  border-color: #fed7aa;
+  border-color: #f59e0b;
 }
 
 .arcCard[data-phase="dusk"] {
   background: linear-gradient(175deg, #fed7aa 0%, #fecdd3 52%, #fff1f2 100%);
-  border-color: #fdba74;
+  border-color: #fb923c;
 }
 
 .arcCard[data-phase="night"] {
+  --arc-horizon: rgba(203, 213, 225, 0.42);
+  --arc-orbit: rgba(199, 210, 254, 0.45);
+  --arc-active: #a5b4fc;
+  --arc-endpoint-start: #a5b4fc;
+  --arc-endpoint-end: #818cf8;
+  --arc-cloud-fill: rgba(226, 232, 240, 0.28);
+  --arc-cloud-stroke: rgba(226, 232, 240, 0.55);
+  --arc-rain: #93c5fd;
   background: linear-gradient(175deg, #0f172a 0%, #1e1b4b 58%, #1e293b 100%);
-  border-color: #312e81;
+  border-color: #4f46e5;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:global(:root[data-theme="dark"]) .arcCard[data-phase="day"],
+:global(:root[data-theme="dark"]) .arcCard[data-phase="dawn"],
+:global(:root[data-theme="dark"]) .arcCard[data-phase="dusk"] {
+  --arc-horizon: rgba(203, 213, 225, 0.42);
+  --arc-orbit: rgba(251, 191, 36, 0.45);
+  --arc-active: #fbbf24;
+  --arc-endpoint-start: #fbbf24;
+  --arc-endpoint-end: #fb923c;
+  --arc-cloud-fill: rgba(226, 232, 240, 0.28);
+  --arc-cloud-stroke: rgba(226, 232, 240, 0.55);
+  --arc-rain: #93c5fd;
 }
 
 :global(:root[data-theme="dark"]) .arcCard[data-phase="day"] {
   background: linear-gradient(175deg, #0c2340 0%, #13315c 68%, #162033 100%);
-  border-color: #1e3a5f;
+  border-color: #3b82f6;
 }
 
 :global(:root[data-theme="dark"]) .arcCard[data-phase="dawn"] {
   background: linear-gradient(175deg, #1e293b 0%, #432818 58%, #1f2937 100%);
-  border-color: #7c2d12;
+  border-color: #b45309;
 }
 
 :global(:root[data-theme="dark"]) .arcCard[data-phase="dusk"] {
   background: linear-gradient(175deg, #3b1d2a 0%, #4a2040 52%, #162033 100%);
-  border-color: #831843;
+  border-color: #be185d;
 }
 
 .topRow {
@@ -85,12 +114,13 @@
 .timeText {
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  color: #475569;
+  font-weight: 500;
+  color: #1e293b;
 }
 
 .arcCard[data-phase="night"] .timeText,
 :global(:root[data-theme="dark"]) .timeText {
-  color: #cbd5e1;
+  color: #e2e8f0;
 }
 
 .svgWrap {
@@ -159,12 +189,13 @@
   margin-top: 2px;
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  color: #475569;
+  font-weight: 500;
+  color: #334155;
 }
 
 .arcCard[data-phase="night"] .horizonRow,
 :global(:root[data-theme="dark"]) .horizonRow {
-  color: #94a3b8;
+  color: #cbd5e1;
 }
 
 @keyframes sunRotate {
