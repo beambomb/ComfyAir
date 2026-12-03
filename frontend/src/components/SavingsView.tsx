@@ -170,15 +170,13 @@ export default function SavingsView() {
         </div>
 
         <p className={styles.desc}>
-          Estimated AC electricity cost over {activePeriod.nights} nights ({controls.hoursPerNight}{" "}
-          hours/night) compared to running a constant 20°C baseline. Each 1°C raised above 20°C
-          cuts compressor load by roughly 6.5%.
+          {activePeriod.nights} nights · {controls.hoursPerNight} hrs/night · vs 20°C baseline
         </p>
 
         <p className={styles.targetContext}>
-          Current target {rec.setpoint}°C ({city}) ·{" "}
+          Target {rec.setpoint}°C ({city}) ·{" "}
           <Link href="/" className={styles.inlineLink}>
-            Change on Dashboard
+            Edit on Dashboard
           </Link>
         </p>
 
@@ -259,7 +257,7 @@ export default function SavingsView() {
             </div>
 
             <p className={styles.baselineSummary}>
-              20°C baseline usage: {formatKwh(bill.baselineKwh)} ({activePeriod.label.toLowerCase()})
+              20°C baseline: {formatKwh(bill.baselineKwh)}
             </p>
 
             {auth.status === "authenticated" ? (
@@ -272,14 +270,16 @@ export default function SavingsView() {
                 >
                   Log savings
                 </button>
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  disabled={busy || !prefsDirty}
-                  onClick={handleSavePreferences}
-                >
-                  {prefsDirty ? "Save settings" : "Saved"}
-                </button>
+                {prefsDirty ? (
+                  <button
+                    type="button"
+                    className={styles.secondaryBtn}
+                    disabled={busy}
+                    onClick={handleSavePreferences}
+                  >
+                    Save settings
+                  </button>
+                ) : null}
                 {notice ? (
                   <span className={styles.notice} data-tone={notice.tone}>
                     {notice.text}
@@ -357,9 +357,7 @@ export default function SavingsView() {
             </div>
 
             {logs.length === 0 ? (
-              <p className={styles.emptyText}>
-                No savings logs recorded for this period yet.
-              </p>
+              <p className={styles.emptyText}>No logs for this period yet.</p>
             ) : (
               <div className={styles.tableWrap}>
                 <table className={styles.table}>
