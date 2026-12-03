@@ -1,12 +1,17 @@
 name: Deploy ComfyAir to AWS
 
 on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
   workflow_dispatch:
     inputs:
       backend_url:
         description: "Public URL of ComfyAir FastAPI Backend (e.g. http://<ec2-public-ip>:8000)"
         required: false
-        default: "http://localhost:8000"
+        default: ""
       aws_region:
         description: "AWS Region (default Singapore)"
         required: false
@@ -14,7 +19,11 @@ on:
       deploy_dir:
         description: "Target directory on AWS EC2 instance"
         required: false
-        default: "/home/ubuntu/comfyair"
+        default: "/home/ubuntu/ComfyAir"
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -112,13 +121,20 @@ jobs:
           chmod 600 ~/.ssh/id_ec2
           ssh-keyscan -H "${{ secrets.AWS_EC2_HOST }}" >> ~/.ssh/known_hosts
 
-      - name: Sync docker-compose.yml and restart containers on EC2
+      - name: Pull latest main and restart containers on EC2
         env:
           EC2_USER: ${{ secrets.AWS_EC2_USER || 'ubuntu' }}
           EC2_HOST: ${{ secrets.AWS_EC2_HOST }}
-          DEPLOY_DIR: ${{ github.event.inputs.deploy_dir || '/home/ubuntu/comfyair' }}
-          BACKEND_URL: ${{ github.event.inputs.backend_url || 'http://localhost:8000' }}
+          DEPLOY_DIR: ${{ github.event.inputs.deploy_dir || '/home/ubuntu/ComfyAir' }}
+          BACKEND_URL: ${{ github.event.inputs.backend_url }}
         run: |
-          ssh -i ~/.ssh/id_ec2 "${EC2_USER}@${EC2_HOST}" "mkdir -p ${DEPLOY_DIR}"
-          scp -i ~/.ssh/id_ec2 docker-compose.yml "${EC2_USER}@${EC2_HOST}:${DEPLOY_DIR}/docker-compose.yml"
-          ssh -i ~/.ssh/id_ec2 "${EC2_USER}@${EC2_HOST}" "cd ${DEPLOY_DIR} && NEXT_PUBLIC_API_URL='${BACKEND_URL}' docker compose up -d --build"
+          ssh -i ~/.ssh/id_ec2 "${EC2_USER}@${EC2_HOST}" "
+            set -e
+            cd '${DEPLOY_DIR}'
+            git pull origin main
+            if [ -n '${BACKEND_URL}' ]; then
+              NEXT_PUBLIC_API_URL='${BACKEND_URL}' docker compose up -d --build
+            else
+              docker compose up -d --build
+            fi
+          "
