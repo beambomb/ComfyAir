@@ -33,3 +33,7 @@ backend/venv/
 
 # Agent task artifacts (plans, screenshots)
 .agents/
+
+# Local tooling
+AGENTS.md
+CLAUDE.md

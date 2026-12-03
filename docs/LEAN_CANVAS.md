@@ -1,3 +1,8 @@
+---
+layout: default
+title: Lean Canvas & Analisis Kompetitor
+---
+
 # Lean Canvas & Analisis Kompetitor — ComfyAir
 
 Dokumen ini disusun sesuai **Modul 1 Lab 1.2 & Lab 1.3** Praktikum Senior Project TI DTETI FT UGM.
@@ -9,10 +14,10 @@ Dokumen ini disusun sesuai **Modul 1 Lab 1.2 & Lab 1.3** Praktikum Senior Projec
 | **1. Problem** | 1. Penyetelan suhu AC statis terlalu dingin (`18°C–20°C`) memicu pemborosan listrik rumah tangga.<br>2. Penyetelan manual tidak memperhitungkan kombinasi suhu luar, kelembapan tinggi (*heat index*), dan preferensi individu pengguna.<br>3. *Smart thermostat* fisik membutuhkan biaya perangkat dan instalasi tinggi serta tidak kompatibel dengan semua unit AC lama. |
 | **2. Customer Segments** | Pemilik/pengguna AC split rumah tangga di kota tropis Indonesia (mahasiswa kos, pekerja, keluarga muda) dengan tarif listrik PLN R-1 (`1.300–2.200 VA`) yang sensitif terhadap tagihan listrik dan kenyamanan ruangan. *(Early Adopters: mahasiswa & penghuni kamar ber-AC di Yogyakarta).* |
 | **3. Unique Value Proposition** | Rekomendasi suhu *setpoint* AC adaptif berbasis Machine Learning dan cuaca *real-time* yang terus belajar dari umpan balik pengguna langsung di browser tanpa perangkat keras tambahan. |
-| **4. Solution** | 1. Prediksi *setpoint* AC optimal berbasis `XGBRegressor` (dilatih pada data *ASHRAE Global Thermal Comfort Database II*) dipadukan dengan suhu luar, kelembapan, mode, *Heat Index*, dan kalibrasi preferensi.<br>2. Kalibrasi adaptif via tombol umpan balik (*Terlalu dingin / Pas / Terlalu panas*) yang tersimpan di basis data untuk menyesuaikan preferensi tiap pengguna.<br>3. Kalkulator & pencatat penghematan listrik (kWh dan Rupiah) dengan filter harian, mingguan, dan bulanan. |
-| **5. Channels** | Aplikasi web 3 halaman yang ringan dan responsif (desktop & mobile), showcase Azure DTETI FT UGM, repositori terbuka GitHub, dan komunitas pengguna rumah tangga hemat energi. |
+| **4. Solution** | 1. Prediksi *setpoint* AC optimal berbasis `XGBRegressor` (dilatih pada data *ASHRAE Global Thermal Comfort Database II*) dipadukan dengan suhu luar, kelembapan, mode, *Heat Index*, dan kalibrasi preferensi.<br>2. Kalibrasi adaptif via tombol umpan balik (*Terlalu dingin / Pas / Terlalu panas*) yang tersimpan di basis data untuk menyesuaikan preferensi tiap pengguna.<br>3. Kalkulator & pencatat penghematan listrik (kWh dan Rupiah) dengan filter harian, mingguan, dan bulanan, serta pelacak utang tidur (*Sleep Debt*). |
+| **5. Channels** | Aplikasi web 5 halaman yang ringan dan responsif (desktop & mobile), showcase AWS EC2 / IaaS, repositori terbuka GitHub, serta halaman dokumentasi GitHub Pages. |
 | **6. Revenue Streams** | Model *Freemium SaaS*: fitur prediksi ML dan kalkulator dasar gratis; paket berlangganan (*subscription*) untuk pencatatan riwayat multi-ruangan, laporan penghematan bulanan, dan integrasi API pihak ketiga. |
-| **7. Cost Structure** | Biaya *hosting* layanan API & frontend (Azure Web App / Container Apps), basis data *cloud* (Supabase PostgreSQL), riset/pemeliharaan model ML, serta *bandwidth* API cuaca. |
+| **7. Cost Structure** | Biaya *hosting* layanan API & frontend (AWS EC2 / App Runner), basis data *cloud* (Supabase PostgreSQL), riset/pemeliharaan model ML, serta *bandwidth* API cuaca. |
 | **8. Key Metrics** | - **Akurasi Model ML (Data Lapangan ASHRAE II):** `MAE <= 0,9°C` (`0,8751°C`), akurasi toleransi `±1,5°C >= 80%` (`82,2%`), *Cooling Sanity* `100%`<br>- **Keandalan Jaringan:** Latensi API `< 100 ms`, *uptime* `>= 99%`<br>- **Keterlibatan Pengguna:** *Daily/Monthly Active Users* (DAU/MAU), jumlah umpan balik kalibrasi ML, dan rata-rata estimasi penghematan kWh per pengguna. |
 | **9. Unfair Advantage** | Kombinasi model termal tropis Indonesia (*Heat Index* + ASHRAE 55 + kalibrasi preferensi personal) yang berjalan tanpa ketergantungan perangkat keras khusus (*zero hardware lock-in*) dengan arsitektur *hybrid cloud-fallback*. |
 
