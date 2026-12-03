@@ -44,7 +44,7 @@ Panduan langkah demi langkah untuk menjalankan dan mendemonstrasikan seluruh fit
 
 ### 2. Halaman Jadwal Tidur (`/jadwal`) — Pelacak Utang Tidur (*Sleep Debt*)
 1. Buka tab **Sleep** (`/jadwal`) untuk mengatur jam tidur (`Bedtime`) dan jam bangun (`Wake time`), misalnya `22:30`–`06:00`, serta target tidur ideal per malam (`8.0 hrs / night`).
-2. Perhatikan sistem langsung menghitung skor kesiapan tidur (`Score 91/100`), durasi malam ini (`7.5 hrs`), dan proyeksi utang tidur 7 hari (`3.5 hrs`), lengkap dengan rekomendasi jadwal dari *AI Sleep Assistant*.
+2. Perhatikan sistem langsung menghitung skor kesiapan tidur (`Score 91/100`), durasi malam ini (`7.5 hrs`), dan proyeksi utang tidur 7 hari (`3.5 hrs`), lengkap dengan saran penyesuaian jam tidur (`Move bedtime to 22:00`) serta tombol **Save Schedule**.
 
 ### 3. Halaman Penghematan (`/penghematan`) — Filter Periode & Pencatatan Cloud (FR 8 & FR 9)
 1. Uji filter periode **Daily**, **Weekly**, dan **Monthly** untuk melihat perubahan biaya baseline `20°C` vs biaya *setpoint* optimal.

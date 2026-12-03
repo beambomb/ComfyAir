@@ -1,4 +1,4 @@
-// ComfyAir comfort math, shared across the dashboard, sleep curve, and savings views.
+// ComfyAir comfort math, shared across the dashboard and savings views.
 // Matches backend/app/services/thermal.py when the backend API is unreachable.
 
 export const MODES = ["ECO", "SLEEP", "COMFORT"] as const;
