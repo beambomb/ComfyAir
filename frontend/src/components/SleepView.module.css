@@ -1,26 +1,16 @@
-/* Two-section minimalist layout: Schedule + Combined Curve above the fold, Sleep Debt + AI Slot below. */
+/* Single-screen Sleep Debt layout: Left (Schedule + Jadwal vs Target + Target Ideal), Right (Full Chatbot Window). */
 
 .main {
-  padding-block: clamp(18px, 2.8vw, 32px) clamp(40px, 6vw, 68px);
+  padding-block: clamp(20px, 3vw, 36px) clamp(32px, 5vw, 56px);
 }
 
-.scheduleSection {
-  padding-bottom: clamp(28px, 4vw, 44px);
-}
-
-.debtSection {
-  padding-top: clamp(28px, 4vw, 40px);
-  border-top: 1px solid var(--rule);
-}
-
-.topRow,
-.debtTopRow {
+.topRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: 20px;
+  gap: 8px 24px;
+  margin-bottom: 22px;
 }
 
 .heading {
@@ -28,14 +18,6 @@
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: var(--text);
-}
-
-.sectionTitle {
-  font-size: clamp(1.125rem, 2.2vw, 1.3125rem);
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
   color: var(--text);
 }
 
@@ -49,52 +31,6 @@
   color: var(--accent);
 }
 
-.statusSegmented {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  padding: 4px;
-  background-color: var(--surface-muted);
-  border-radius: var(--radius);
-  min-width: 176px;
-}
-
-.segmentOption {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 4px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--text);
-  cursor: pointer;
-  user-select: none;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.segmentOption:hover {
-  background-color: var(--surface-hover);
-}
-
-.segmentOption[data-checked] {
-  background-color: var(--accent);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-.radioInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-}
-
 .sleepGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -102,23 +38,16 @@
 }
 
 .controlsCol,
-.visualCol {
+.chatCol {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.timeFields,
-.slotGrid {
+.timeFields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-}
-
-.slotGrid {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--rule);
 }
 
 .fieldGroup {
@@ -157,330 +86,10 @@
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-/* Single unified stepper slot for temperature, pre-cool duration, and sleep target */
-.singleStepper {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  align-items: center;
-  min-height: 44px;
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius);
-  background-color: var(--bg);
-  overflow: hidden;
-}
-
-.singleStepper:hover {
-  border-color: var(--rule-strong);
-}
-
-.stepperBtn {
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  background-color: transparent;
-  color: var(--text);
-  font-size: 1.125rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 120ms ease, transform 80ms ease;
-}
-
-.stepperBtn:hover:not(:disabled) {
-  background-color: var(--surface-muted);
-}
-
-.stepperBtn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.stepperBtn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
-}
-
-.stepperReadout {
-  text-align: center;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  padding: 0 6px;
-  white-space: nowrap;
-}
-
-.stepperInputWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 0;
-  padding: 0 4px;
-}
-
-.stepperNumberInput {
-  width: 3.4ch;
-  border: 0;
-  background: transparent;
-  text-align: right;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  appearance: textfield;
-  -moz-appearance: textfield;
-}
-
-.stepperNumberInput::-webkit-outer-spin-button,
-.stepperNumberInput::-webkit-inner-spin-button {
-  -webkit-appearance: none;
-  margin: 0;
-}
-
-.stepperNumberInput:focus {
-  outline: none;
-}
-
-.stepperUnit {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.actionRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-  margin-top: 20px;
-}
-
-.primaryBtn {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1.5px solid var(--accent);
-  border-radius: var(--radius);
-  background-color: var(--accent);
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
-}
-
-.primaryBtn:hover:not(:disabled) {
-  background-color: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-.primaryBtn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.secondaryBtn {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: var(--radius);
-  background-color: transparent;
-  color: var(--text);
-  font-size: 0.875rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease, transform 80ms ease;
-}
-
-.secondaryBtn:hover:not(:disabled) {
-  background-color: var(--rule-strong);
-  color: var(--bg);
-}
-
-.secondaryBtn:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.primaryBtn:disabled,
-.secondaryBtn:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
-.notice {
-  margin-top: 12px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--accent);
-}
-
-.notice[data-tone="error"] {
-  color: #b91c1c;
-}
-
-:global(:root[data-theme="dark"]) .notice[data-tone="error"] {
-  color: #f87171;
-}
-
-.guestNote {
-  margin-top: 12px;
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-
-.inlineLink {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.inlineLink:hover {
-  text-decoration: underline;
-}
-
-.heroResult {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.resultLabel {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.resultValue {
-  font-size: clamp(2rem, 5vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-
-.resultSub {
-  margin-top: 2px;
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-
-.accentStrong {
-  color: var(--accent);
-  font-weight: 700;
-}
-
-.chartBlock {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--rule);
-}
-
-.chartMetaRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 12px;
-  margin-bottom: 6px;
-}
-
-.chartLegend {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.legendEntry {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.legendSolid {
-  display: inline-block;
-  width: 14px;
-  height: 2.5px;
-  background-color: var(--accent);
-  border-radius: 2px;
-}
-
-.legendDashed {
-  display: inline-block;
-  width: 14px;
-  height: 0;
-  border-top: 2px dashed var(--text-secondary);
-}
-
-.chartCaption {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.chartReadout {
-  font-size: 0.8125rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-}
-
-.svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.axisLabel {
-  font-size: 10.5px;
-  fill: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
-.pointValueLabel {
-  font-size: 11.5px;
-  font-weight: 700;
-  fill: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.chartPointGroup {
-  cursor: pointer;
-}
-
-/* Section 2: Left (Jadwal vs Target + Target Ideal), Right (Full Chatbot Window) */
-
-.targetBlock {
+.chartSection {
   margin-top: 18px;
   padding-top: 16px;
   border-top: 1px solid var(--rule);
-}
-
-.metricsList {
-  margin-top: 14px;
-}
-
-.metricRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 10px;
-  border-top: 1px solid var(--rule);
-}
-
-.metricRow dt {
-  font-size: 0.875rem;
-  color: var(--text-secondary);
-}
-
-.metricRow dd {
-  font-size: 0.9375rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text);
-  text-align: right;
 }
 
 .debtVisualWrap {
@@ -496,22 +105,17 @@
   gap: 12px;
 }
 
+.chartCaption {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
 .debtTargetTag {
   font-size: 0.8125rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
-}
-
-.targetGuideLine {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 0;
-  border-left: 2px solid var(--text);
-  opacity: 0.75;
-  pointer-events: none;
-  z-index: 2;
 }
 
 .bulletRow {
@@ -566,10 +170,168 @@
   );
 }
 
+.targetGuideLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 2px solid var(--text);
+  opacity: 0.75;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.targetBlock {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+.singleStepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-height: 44px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background-color: var(--bg);
+  overflow: hidden;
+}
+
+.singleStepper:hover {
+  border-color: var(--rule-strong);
+}
+
+.stepperBtn {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background-color: transparent;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 80ms ease;
+}
+
+.stepperBtn:hover:not(:disabled) {
+  background-color: var(--surface-muted);
+}
+
+.stepperBtn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.stepperBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.stepperReadout {
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  padding: 0 6px;
+  white-space: nowrap;
+}
+
+.metricsList {
+  margin-top: 14px;
+}
+
+.metricRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.metricRow dt {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.metricRow dd {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-align: right;
+}
+
+.actionRow {
+  margin-top: 16px;
+}
+
+.primaryBtn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  background-color: var(--accent);
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 80ms ease;
+}
+
+.primaryBtn:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.primaryBtn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.primaryBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.notice {
+  margin-top: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.notice[data-tone="error"] {
+  color: #b91c1c;
+}
+
+:global(:root[data-theme="dark"]) .notice[data-tone="error"] {
+  color: #f87171;
+}
+
+.guestNote {
+  margin-top: 10px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+.inlineLink {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
+}
+
+/* Right Column: Full Chatbot Window */
+
 .chatWindow {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  min-height: 280px;
+  min-height: 360px;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
   background-color: var(--bg);
@@ -612,7 +374,7 @@
 
 .chatMessages {
   flex: 1 1 auto;
-  padding: 14px;
+  padding: 16px 14px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -684,36 +446,16 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 767px) {
-  .visualCol {
-    padding-top: 20px;
-    border-top: 1px solid var(--rule);
-  }
-}
-
-@media (max-width: 639px) {
-  .statusSegmented {
-    width: 100%;
-  }
-
-  .segmentOption {
-    min-height: 44px;
-  }
-}
-
 @media (max-width: 519px) {
   .primaryBtn,
-  .secondaryBtn,
   .aiActionBtn {
     width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .segmentOption,
   .stepperBtn,
   .primaryBtn,
-  .secondaryBtn,
   .aiActionBtn,
   .bulletFillAccent {
     transition: none;
@@ -722,8 +464,8 @@
 
 @media (min-width: 768px) {
   .sleepGrid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 48px;
-    align-items: start;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 44px;
+    align-items: stretch;
   }
 }

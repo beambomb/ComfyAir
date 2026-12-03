@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   resetComfortFeedback,
   savePreferences,
@@ -230,14 +229,6 @@ export default function Dashboard() {
             >
               {setpointStatusText}
             </p>
-
-            {controls.power && controls.mode === "SLEEP" ? (
-              <p className={styles.sleepShortcut}>
-                <Link href="/jadwal" className={styles.sleepShortcutLink}>
-                  Atur jadwal tidur & kurva kenaikan suhu →
-                </Link>
-              </p>
-            ) : null}
 
             {controls.power && link !== "offline" ? (
               <div className={styles.feedbackSection}>

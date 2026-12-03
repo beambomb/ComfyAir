@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import SleepView from "@/components/SleepView";
 
 export const metadata: Metadata = {
-  title: "Jadwal Tidur - ComfyAir",
+  title: "Utang Tidur - ComfyAir",
   description:
-    "Jadwal tidur adaptif dengan kurva kenaikan suhu bertahap, estimasi penghematan listrik, dan analisis utang tidur.",
+    "Pantau kecukupan durasi tidur terhadap target harian, proyeksi utang tidur mingguan, dan asisten AI.",
 };
 
 export default function JadwalPage() {
