@@ -24,20 +24,27 @@ jobs:
   build-and-push-images:
     runs-on: ubuntu-latest
     outputs:
-      has_ec2_secrets: ${{ steps.check-ec2.outputs.enabled }}
+      has_ec2_secrets: ${{ steps.check-secrets.outputs.ec2_enabled }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check EC2 deployment secrets
-        id: check-ec2
+      - name: Check optional AWS secrets
+        id: check-secrets
         env:
           EC2_HOST: ${{ secrets.AWS_EC2_HOST }}
           EC2_SSH_KEY: ${{ secrets.AWS_EC2_SSH_KEY }}
+          AWS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
           if [ -n "$EC2_HOST" ] && [ -n "$EC2_SSH_KEY" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "ec2_enabled=true" >> "$GITHUB_OUTPUT"
           else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "ec2_enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$AWS_KEY_ID" ] && [ -n "$AWS_SECRET_KEY" ]; then
+            echo "ecr_enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ecr_enabled=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Set lowercase GHCR owner
@@ -67,7 +74,7 @@ jobs:
           docker push "${IMAGE}:latest"
 
       - name: Configure AWS credentials (optional if ECR push enabled)
-        if: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' }}
+        if: ${{ steps.check-secrets.outputs.ecr_enabled == 'true' }}
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -75,12 +82,12 @@ jobs:
           aws-region: ${{ github.event.inputs.aws_region || 'ap-southeast-1' }}
 
       - name: Log in and push to Amazon ECR (optional)
-        if: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' }}
+        if: ${{ steps.check-secrets.outputs.ecr_enabled == 'true' }}
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Mirror images to Amazon ECR (optional)
-        if: ${{ secrets.AWS_ACCESS_KEY_ID != '' && secrets.AWS_SECRET_ACCESS_KEY != '' }}
+        if: ${{ steps.check-secrets.outputs.ecr_enabled == 'true' }}
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
