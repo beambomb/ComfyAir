@@ -14,16 +14,16 @@ export function describeWeatherCode(code: number, isDay: boolean): string {
   const kind = classifyWeatherCode(code);
   switch (kind) {
     case "clear":
-      return isDay ? "Cerah" : "Malam Cerah";
+      return isDay ? "Clear" : "Clear Night";
     case "partly":
-      return isDay ? "Cerah Berawan" : "Berawan Tipis";
+      return isDay ? "Partly Cloudy" : "Mostly Clear";
     case "cloudy":
-      return "Berawan";
+      return "Cloudy";
     case "fog":
-      return "Berkabut";
+      return "Foggy";
     case "rain":
-      return code >= 63 || code >= 81 ? "Hujan" : "Gerimis";
+      return code >= 63 || code >= 81 ? "Rain" : "Drizzle";
     case "storm":
-      return "Badai Petir";
+      return "Thunderstorm";
   }
 }

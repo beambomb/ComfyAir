@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import LoginView from "@/components/LoginView";
 
 export const metadata: Metadata = {
-  title: "Masuk - ComfyAir",
+  title: "Sign In - ComfyAir",
   description:
-    "Masuk atau buat akun ComfyAir untuk menyimpan preferensi AC, kalibrasi suhu personal, dan riwayat penghematan listrik.",
+    "Sign in or create a ComfyAir account to save AC preferences, personal calibration, and energy savings logs.",
 };
 
 export default function LoginPage() {

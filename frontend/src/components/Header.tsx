@@ -15,9 +15,9 @@ type NavItem = {
 };
 
 const BASE_NAV_ITEMS: readonly NavItem[] = [
-  { href: "/", label: "Dasbor", Icon: Gauge },
-  { href: "/jadwal", label: "Jadwal", Icon: Moon },
-  { href: "/penghematan", label: "Penghematan", Icon: Zap },
+  { href: "/", label: "Dashboard", Icon: Gauge },
+  { href: "/jadwal", label: "Sleep", Icon: Moon },
+  { href: "/penghematan", label: "Savings", Icon: Zap },
 ];
 
 function isActive(pathname: string, href: string): boolean {
@@ -40,8 +40,8 @@ export default function Header() {
     ...BASE_NAV_ITEMS,
     ...(isAdmin ? [{ href: "/admin", label: "Admin", Icon: Shield }] : []),
     auth.status === "authenticated"
-      ? { href: "/akun", label: "Akun", Icon: User }
-      : { href: "/login", label: "Masuk", Icon: LogIn },
+      ? { href: "/akun", label: "Account", Icon: User }
+      : { href: "/login", label: "Sign In", Icon: LogIn },
   ];
 
   return (
@@ -49,7 +49,7 @@ export default function Header() {
       <div className={`container ${styles.inner}`}>
         <BrandLogo className={styles.brandSlot} />
 
-        <nav aria-label="Navigasi utama" className={styles.nav}>
+        <nav aria-label="Primary navigation" className={styles.nav}>
           <ul className={styles.navList}>
             {navItems.map(({ href, label, Icon }) => {
               const active = isActive(pathname, href);

@@ -36,15 +36,15 @@ const DEMO_ACCOUNTS = {
     name: "Tim AB to Z",
     email: "demo@comfyair.id",
     password: "comfyair123",
-    label: "Pengguna Demo",
-    note: "Dasbor & penghematan",
+    label: "Demo User",
+    note: "Dashboard & savings",
   },
   admin: {
     name: "Admin ComfyAir",
     email: "admin@comfyair.id",
     password: "admin123",
-    label: "Admin Demo",
-    note: "Log & kelola pengguna",
+    label: "Demo Admin",
+    note: "Logs & user management",
   },
 } as const;
 
@@ -123,7 +123,7 @@ export default function LoginView() {
       await completeLogin(res.access_token, res.refresh_token, res.user);
       setPassword("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Autentikasi gagal");
+      setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
       setSubmitting(false);
     }
@@ -142,7 +142,7 @@ export default function LoginView() {
       await completeLogin(res.access_token, res.refresh_token, res.user);
       setPassword("");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal terhubung ke server autentikasi");
+      setError(err instanceof Error ? err.message : "Failed to connect to auth server");
     } finally {
       setSubmitting(false);
       setActiveDemo(null);
@@ -168,15 +168,15 @@ export default function LoginView() {
             <section aria-labelledby="login-intro-heading" className={styles.introCol}>
               <div className={styles.hookBlock} data-enter="">
                 <h1 id="login-intro-heading" className={styles.heading}>
-                  Suhu ruang pas, listrik lebih hemat.
+                  Right room temperature, lower power bills.
                 </h1>
               </div>
 
               <div className={styles.previewWrap} data-enter="">
                 <div className={styles.previewHead}>
-                  <span className={styles.previewLabel}>Cuaca</span>
+                  <span className={styles.previewLabel}>Weather</span>
                   <span className={styles.previewBadge}>
-                    {rec.setpoint}°C · Mode {MODE_LABEL[controls.mode]}
+                    {rec.setpoint}°C · {MODE_LABEL[controls.mode]} Mode
                   </span>
                 </div>
 
@@ -186,20 +186,20 @@ export default function LoginView() {
 
                 <div className={styles.metricGrid}>
                   <div className={styles.metricTile}>
-                    <span className={styles.metricLabel}>Suhu Luar</span>
+                    <span className={styles.metricLabel}>Outdoor Temp</span>
                     <div className={styles.metricBottom}>
                       <span className={styles.metricValue}>{controls.outdoorTemp}°C</span>
                       <span className={styles.metricSub}>
-                        {weather.status === "live" ? "Open-Meteo live" : "Data contoh"}
+                        {weather.status === "live" ? "Open-Meteo live" : "Sample data"}
                       </span>
                     </div>
                   </div>
 
                   <div className={styles.metricTile}>
-                    <span className={styles.metricLabel}>Kelembapan</span>
+                    <span className={styles.metricLabel}>Humidity</span>
                     <div className={styles.metricBottom}>
                       <span className={styles.metricValue}>{controls.humidity}%</span>
-                      <span className={styles.metricSub}>Indeks panas {rec.heatIndexC}°C</span>
+                      <span className={styles.metricSub}>Heat index {rec.heatIndexC}°C</span>
                     </div>
                   </div>
                 </div>
@@ -211,35 +211,35 @@ export default function LoginView() {
                 {auth.status === "authenticated" && auth.user ? (
                   <div className={styles.signedInBox}>
                     <h2 id="login-card-heading" className={styles.cardTitle}>
-                      Kamu sudah masuk
+                      You&apos;re signed in
                     </h2>
                     <p className={styles.signedInText}>
-                      Aktif sebagai <strong>{auth.user.name}</strong> ({auth.user.email}).
+                      Active as <strong>{auth.user.name}</strong> ({auth.user.email}).
                     </p>
                     <div className={styles.signedInActions}>
                       <Link href="/" className={styles.primaryLinkBtn}>
-                        Buka Dasbor
+                        Open Dashboard
                       </Link>
                       {auth.user.role === "admin" ? (
                         <Link href="/admin" className={styles.secondaryLinkBtn}>
-                          Panel Admin
+                          Admin Console
                         </Link>
                       ) : null}
                       <Link href="/akun" className={styles.secondaryLinkBtn}>
-                        Lihat Profil Akun
+                        View Account Profile
                       </Link>
                       <button type="button" className={styles.textDangerBtn} onClick={handleLogout}>
-                        Keluar dari akun
+                        Sign out
                       </button>
                     </div>
                   </div>
                 ) : (
                   <>
                     <h2 id="login-card-heading" className="visually-hidden">
-                      Formulir masuk dan daftar akun
+                      Sign in and registration form
                     </h2>
 
-                    <div role="radiogroup" aria-label="Mode akun" className={styles.authToggle}>
+                    <div role="radiogroup" aria-label="Account mode" className={styles.authToggle}>
                       <label
                         className={styles.toggleOpt}
                         data-checked={mode === "login" ? "" : undefined}
@@ -254,7 +254,7 @@ export default function LoginView() {
                           }}
                           className={styles.radioInput}
                         />
-                        Masuk
+                        Sign In
                       </label>
                       <label
                         className={styles.toggleOpt}
@@ -270,7 +270,7 @@ export default function LoginView() {
                           }}
                           className={styles.radioInput}
                         />
-                        Daftar
+                        Register
                       </label>
                     </div>
 
@@ -278,7 +278,7 @@ export default function LoginView() {
                       {mode === "register" ? (
                         <div className={styles.fieldGroup}>
                           <label htmlFor="login-name" className={styles.fieldLabel}>
-                            Nama
+                            Name
                           </label>
                           <input
                             id="login-name"
@@ -290,7 +290,7 @@ export default function LoginView() {
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             className={styles.fieldControl}
-                            placeholder="Nama lengkap"
+                            placeholder="Full name"
                           />
                         </div>
                       ) : null}
@@ -309,13 +309,13 @@ export default function LoginView() {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           className={styles.fieldControl}
-                          placeholder="nama@contoh.id"
+                          placeholder="name@example.com"
                         />
                       </div>
 
                       <div className={styles.fieldGroup}>
                         <label htmlFor="login-password" className={styles.fieldLabel}>
-                          Kata sandi
+                          Password
                         </label>
                         <div className={styles.passwordWrap}>
                           <input
@@ -328,18 +328,16 @@ export default function LoginView() {
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             className={`${styles.fieldControl} ${styles.passwordInput}`}
-                            placeholder="Minimal 6 karakter"
+                            placeholder="At least 6 characters"
                           />
                           <button
                             type="button"
                             className={styles.togglePasswordBtn}
                             aria-pressed={showPassword}
-                            aria-label={
-                              showPassword ? "Sembunyikan kata sandi" : "Lihat kata sandi"
-                            }
+                            aria-label={showPassword ? "Hide password" : "Show password"}
                             onClick={() => setShowPassword((prev) => !prev)}
                           >
-                            {showPassword ? "Tutup" : "Lihat"}
+                            {showPassword ? "Hide" : "Show"}
                           </button>
                         </div>
                       </div>
@@ -353,15 +351,15 @@ export default function LoginView() {
                       <div className={styles.formActions}>
                         <button type="submit" className={styles.submitBtn} disabled={submitting}>
                           {submitting && !activeDemo
-                            ? "Memproses..."
+                            ? "Signing in..."
                             : mode === "login"
-                              ? "Masuk"
-                              : "Daftar"}
+                              ? "Sign In"
+                              : "Register"}
                         </button>
                       </div>
 
                       <div className={styles.demoSection}>
-                        <p className={styles.demoHeading}>Masuk cepat akun demo</p>
+                        <p className={styles.demoHeading}>Quick demo sign-in</p>
                         <div className={styles.demoGrid}>
                           {(["user", "admin"] as const).map((kind) => {
                             const account = DEMO_ACCOUNTS[kind];
@@ -376,7 +374,7 @@ export default function LoginView() {
                               >
                                 <span className={styles.demoOptionTop}>
                                   <span className={styles.demoOptionTitle}>
-                                    {isLoading ? "Memproses..." : account.label}
+                                    {isLoading ? "Signing in..." : account.label}
                                   </span>
                                   <span className={styles.demoOptionEmail}>{account.email}</span>
                                 </span>

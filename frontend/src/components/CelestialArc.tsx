@@ -97,8 +97,8 @@ export default function CelestialArc({
 
   const arcTotalPath = "M 32 80 A 108 58 0 0 1 248 80";
   const arcActivePath = `M 32 80 A 108 58 0 0 1 ${cx.toFixed(1)} ${cy.toFixed(1)}`;
-  const leftLabel = dayActive ? `Terbit ${sunrise}` : `Terbenam ${sunset}`;
-  const rightLabel = dayActive ? `Terbenam ${sunset}` : `Terbit ${sunrise}`;
+  const leftLabel = dayActive ? `Sunrise ${sunrise}` : `Sunset ${sunset}`;
+  const rightLabel = dayActive ? `Sunset ${sunset}` : `Sunrise ${sunrise}`;
 
   return (
     <div className={styles.arcCard} data-phase={phase}>
@@ -108,7 +108,7 @@ export default function CelestialArc({
           {label}
         </span>
         <span className={styles.timeText}>
-          {simulatedMinutes !== null ? `Simulasi ${formatHHMM(nowMin)} WIB` : `${formatHHMM(nowMin)} WIB`}
+          {simulatedMinutes !== null ? `Simulated ${formatHHMM(nowMin)} WIB` : `${formatHHMM(nowMin)} WIB`}
         </span>
       </div>
 
@@ -116,7 +116,7 @@ export default function CelestialArc({
         className={styles.svgWrap}
         viewBox="0 0 280 94"
         role="img"
-        aria-label={`${label}, posisi ${dayActive ? "matahari" : "bulan"} pukul ${formatHHMM(nowMin)} WIB`}
+        aria-label={`${label}, ${dayActive ? "sun" : "moon"} position at ${formatHHMM(nowMin)} WIB`}
       >
         <defs>
           <radialGradient id="sunGlowGrad" cx="50%" cy="50%" r="50%">

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import SavingsView from "@/components/SavingsView";
 
 export const metadata: Metadata = {
-  title: "Penghematan - ComfyAir",
+  title: "Savings - ComfyAir",
   description:
-    "Estimasi penghematan biaya listrik bulanan ComfyAir berdasarkan daya AC dan tarif listrik.",
+    "Estimated electricity cost savings based on AC capacity, nightly hours, and electricity tariff.",
 };
 
 export default function PenghematanPage() {

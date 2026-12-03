@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import AccountView from "@/components/AccountView";
 
 export const metadata: Metadata = {
-  title: "Akun - ComfyAir",
+  title: "Account - ComfyAir",
   description:
-    "Autentikasi pengguna, profil preferensi AC, serta informasi jaringan, cloud, dan model machine learning ComfyAir.",
+    "User profile, AC preferences, and live network, cloud, and machine learning diagnostics.",
 };
 
 export default function AkunPage() {

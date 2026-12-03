@@ -104,7 +104,7 @@ export default function SleepView() {
   async function handleSave() {
     if (!auth.accessToken) {
       setNotice({
-        text: "Tersimpan di perangkat ini. Masuk untuk sinkron akun.",
+        text: "Saved on this device. Sign in to sync across devices.",
         tone: "ok",
       });
       return;
@@ -119,9 +119,9 @@ export default function SleepView() {
         recent_avg_sleep_hours: durationHours,
       });
       setConfig(saved);
-      setNotice({ text: "Jadwal tidur tersimpan.", tone: "ok" });
+      setNotice({ text: "Sleep schedule saved.", tone: "ok" });
     } catch {
-      setNotice({ text: "Gagal menyimpan jadwal.", tone: "error" });
+      setNotice({ text: "Failed to save sleep schedule.", tone: "error" });
     } finally {
       setSaving(false);
     }
@@ -134,7 +134,7 @@ export default function SleepView() {
       recent_avg_sleep_hours: prev.target_sleep_hours,
     }));
     setNotice({
-      text: `Jam tidur dimajukan ke ${suggestedBedtime.replace(":", ".")} sesuai target.`,
+      text: `Bedtime shifted earlier to ${suggestedBedtime} to match your target.`,
       tone: "ok",
     });
   }
@@ -143,18 +143,18 @@ export default function SleepView() {
     <main id="main-content" className={styles.main}>
       <div className="container">
         <div className={styles.topRow}>
-          <h1 className={styles.heading}>Utang Tidur</h1>
+          <h1 className={styles.heading}>Sleep Debt</h1>
           <p className={styles.scoreReadout}>
-            Skor <strong>{debt.sleep_score}/100</strong> · {debt.status_label}
+            Score <strong>{debt.sleep_score}/100</strong> · {debt.status_label}
           </p>
         </div>
 
         <div className={styles.sleepGrid}>
-          <section className={styles.controlsCol} aria-label="Pengaturan jadwal dan target tidur">
+          <section className={styles.controlsCol} aria-label="Sleep schedule and target">
             <div className={styles.timeFields}>
               <div className={styles.fieldGroup}>
                 <label htmlFor="sleep-bedtime" className={styles.fieldLabel}>
-                  Jam tidur
+                  Bedtime
                 </label>
                 <input
                   id="sleep-bedtime"
@@ -170,7 +170,7 @@ export default function SleepView() {
 
               <div className={styles.fieldGroup}>
                 <label htmlFor="sleep-waketime" className={styles.fieldLabel}>
-                  Jam bangun
+                  Wake time
                 </label>
                 <input
                   id="sleep-waketime"
@@ -194,7 +194,7 @@ export default function SleepView() {
 
             <div className={styles.targetBlock}>
               <div className={styles.fieldGroup}>
-                <span className={styles.fieldLabel}>Target tidur ideal</span>
+                <span className={styles.fieldLabel}>Ideal daily sleep</span>
                 <div className={styles.singleStepper}>
                   <button
                     type="button"
@@ -206,12 +206,12 @@ export default function SleepView() {
                       }))
                     }
                     disabled={config.target_sleep_hours <= 5.5}
-                    aria-label="Kurangi target tidur"
+                    aria-label="Decrease sleep target"
                   >
                     −
                   </button>
                   <span className={styles.stepperReadout}>
-                    {config.target_sleep_hours.toFixed(1)} jam / malam
+                    {config.target_sleep_hours.toFixed(1)} hrs / night
                   </span>
                   <button
                     type="button"
@@ -223,7 +223,7 @@ export default function SleepView() {
                       }))
                     }
                     disabled={config.target_sleep_hours >= 9.5}
-                    aria-label="Tambah target tidur"
+                    aria-label="Increase sleep target"
                   >
                     +
                   </button>
@@ -232,15 +232,15 @@ export default function SleepView() {
 
               <dl className={styles.metricsList}>
                 <div className={styles.metricRow}>
-                  <dt>Durasi jadwal malam ini</dt>
-                  <dd>{debt.planned_duration_hours.toFixed(1)} jam</dd>
+                  <dt>Tonight&apos;s duration</dt>
+                  <dd>{debt.planned_duration_hours.toFixed(1)} hrs</dd>
                 </div>
                 <div className={styles.metricRow}>
-                  <dt>Proyeksi utang 7 hari</dt>
+                  <dt>Projected 7-day debt</dt>
                   <dd>
                     {debt.weekly_sleep_debt_hours > 0
-                      ? `${debt.weekly_sleep_debt_hours.toFixed(1)} jam`
-                      : "0 jam (terpenuhi)"}
+                      ? `${debt.weekly_sleep_debt_hours.toFixed(1)} hrs`
+                      : "0 hrs (on track)"}
                   </dd>
                 </div>
               </dl>
@@ -252,7 +252,7 @@ export default function SleepView() {
                   onClick={handleSave}
                   disabled={saving}
                 >
-                  {saving ? "Menyimpan..." : "Simpan Jadwal"}
+                  {saving ? "Saving..." : "Save Schedule"}
                 </button>
               </div>
 
@@ -268,24 +268,24 @@ export default function SleepView() {
 
               {auth.status !== "authenticated" && (
                 <p className={styles.guestNote}>
-                  Tersimpan lokal.{" "}
+                  Saved locally.{" "}
                   <Link href="/login" className={styles.inlineLink}>
-                    Masuk akun
+                    Sign in
                   </Link>{" "}
-                  untuk sinkronisasi.
+                  to sync.
                 </p>
               )}
             </div>
           </section>
 
-          <section className={styles.chatCol} aria-label="Asisten Tidur AI">
+          <section className={styles.chatCol} aria-label="AI Sleep Assistant">
             <div className={styles.chatWindow}>
               <div className={styles.chatHeader}>
                 <div className={styles.chatTitleGroup}>
                   <span className={styles.chatDot} aria-hidden="true" />
-                  <span className={styles.aiSlotLabel}>Asisten Tidur AI</span>
+                  <span className={styles.aiSlotLabel}>AI Sleep Assistant</span>
                 </div>
-                <span className={styles.aiSlotTag}>Slot siap integrasi</span>
+                <span className={styles.aiSlotTag}>Ready to connect</span>
               </div>
 
               <div className={styles.chatMessages}>
@@ -297,7 +297,7 @@ export default function SleepView() {
                       className={styles.aiActionBtn}
                       onClick={handleApplySuggestedBedtime}
                     >
-                      Majukan jam tidur ke {suggestedBedtime.replace(":", ".")}
+                      Move bedtime to {suggestedBedtime}
                     </button>
                   )}
                 </div>
@@ -305,9 +305,9 @@ export default function SleepView() {
 
               <div className={styles.chatComposer} aria-disabled="true">
                 <span className={styles.aiPromptPlaceholder}>
-                  Tanya Asisten AI seputar jadwal & ritme tidur...
+                  Ask the AI Assistant about sleep schedules & rhythm...
                 </span>
-                <span className={styles.chatSendBadge}>Segera</span>
+                <span className={styles.chatSendBadge}>Soon</span>
               </div>
             </div>
           </section>

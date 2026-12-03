@@ -23,12 +23,12 @@ test("suggestBedtimeForTarget calculates earlier bedtime cleanly", () => {
 test("computeSleepDebt reports weekly debt and status labels directly from planned duration", () => {
   const optimal = computeSleepDebt(8.0, 8.0, 8.0);
   assert.equal(optimal.weekly_sleep_debt_hours, 0);
-  assert.equal(optimal.status_label, "Ritme Optimal");
+  assert.equal(optimal.status_label, "Optimal Rhythm");
   assert.equal(optimal.sleep_score, 100);
 
   const shortSleep = computeSleepDebt(6.5, 8.0, 6.5);
   assert.equal(shortSleep.weekly_sleep_debt_hours, 10.5);
-  assert.equal(shortSleep.status_label, "Kurang Tidur");
+  assert.equal(shortSleep.status_label, "Short Sleep");
   assert.ok(shortSleep.sleep_score < 85);
 });
 

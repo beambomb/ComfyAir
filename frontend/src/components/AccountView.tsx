@@ -66,7 +66,7 @@ export default function AccountView() {
 
   const calibrationText =
     feedback && feedback.feedback_count > 0
-      ? `${feedback.personal_bias_c > 0 ? "+" : ""}${feedback.personal_bias_c}°C (${feedback.feedback_count} respon)`
+      ? `${feedback.personal_bias_c > 0 ? "+" : ""}${feedback.personal_bias_c}°C (${feedback.feedback_count} responses)`
       : "Default";
 
   return (
@@ -75,17 +75,17 @@ export default function AccountView() {
         <section aria-labelledby="account-heading" className={styles.accountSection}>
           <div className={styles.sectionHeader}>
             <h1 id="account-heading" className={styles.heading}>
-              Akun
+              Account
             </h1>
             {auth.status === "authenticated" ? (
               <div className={styles.headerActions}>
                 {auth.user?.role === "admin" ? (
                   <Link href="/admin" className={styles.adminLinkBtn}>
-                    Panel Admin
+                    Admin Console
                   </Link>
                 ) : null}
                 <button type="button" className={styles.logoutBtn} onClick={handleLogout}>
-                  Keluar
+                  Sign Out
                 </button>
               </div>
             ) : null}
@@ -94,7 +94,7 @@ export default function AccountView() {
           {auth.status === "authenticated" && auth.user ? (
             <dl className={styles.profileList}>
               <div className={styles.profileRow}>
-                <dt>Nama</dt>
+                <dt>Name</dt>
                 <dd>{auth.user.name}</dd>
               </div>
               <div className={styles.profileRow}>
@@ -102,31 +102,31 @@ export default function AccountView() {
                 <dd>{auth.user.email}</dd>
               </div>
               <div className={styles.profileRow}>
-                <dt>Peran</dt>
-                <dd>{auth.user.role === "admin" ? "Administrator" : "Pengguna"}</dd>
+                <dt>Role</dt>
+                <dd>{auth.user.role === "admin" ? "Administrator" : "User"}</dd>
               </div>
               <div className={styles.profileRow}>
-                <dt>Kota</dt>
+                <dt>City</dt>
                 <dd>{city}</dd>
               </div>
               <div className={styles.profileRow}>
-                <dt>Daya AC</dt>
+                <dt>AC Capacity</dt>
                 <dd>{kwToPk(controls.acPowerKw)} PK</dd>
               </div>
               <div className={styles.profileRow}>
-                <dt>Tarif listrik</dt>
+                <dt>Electricity rate</dt>
                 <dd>{formatRupiah(controls.tariffPerKwh)}/kWh</dd>
               </div>
             </dl>
           ) : (
             <div className={styles.guestCard}>
-              <h2 className={styles.guestTitle}>Belum masuk ke akun</h2>
+              <h2 className={styles.guestTitle}>Not signed in</h2>
               <p className={styles.guestText}>
-                Masuk atau buat akun di halaman masuk untuk menyinkronkan profil AC, kalibrasi
-                suhu personal, dan riwayat penghematan listrik.
+                Sign in or create an account to sync your AC profile, personal temperature
+                calibration, and energy savings history.
               </p>
               <Link href="/login?next=/akun" className={styles.guestLoginBtn}>
-                Masuk atau Daftar
+                Sign In or Register
               </Link>
             </div>
           )}
@@ -134,41 +134,41 @@ export default function AccountView() {
 
         <section aria-labelledby="system-heading" className={styles.systemSection}>
           <h2 id="system-heading" className={styles.subheading}>
-            Informasi Sistem
+            System Information
           </h2>
 
           <div className={styles.pillarGrid}>
             <div className={styles.pillarCol}>
-              <h3 className={styles.pillarTitle}>Jaringan</h3>
+              <h3 className={styles.pillarTitle}>Network</h3>
               <dl className={styles.kvList}>
                 <div className={styles.kvRow}>
                   <dt>API</dt>
                   <dd className={health ? styles.accentVal : undefined}>
                     {health
-                      ? `Terhubung (${health.latencyMs} ms)`
+                      ? `Connected (${health.latencyMs} ms)`
                       : backendOffline
                         ? "Offline"
-                        : "Memeriksa"}
+                        : "Checking"}
                   </dd>
                 </div>
                 <div className={styles.kvRow}>
                   <dt>WebSocket</dt>
                   <dd className={wsConnected ? styles.accentVal : undefined}>
-                    {wsConnected ? "Aktif" : "Nonaktif"}
+                    {wsConnected ? "Active" : "Inactive"}
                   </dd>
                 </div>
                 <div className={styles.kvRow}>
-                  <dt>IP klien</dt>
+                  <dt>Client IP</dt>
                   <dd>{health?.client_ip ?? "-"}</dd>
                 </div>
               </dl>
             </div>
 
             <div className={styles.pillarCol}>
-              <h3 className={styles.pillarTitle}>Komputasi Awan</h3>
+              <h3 className={styles.pillarTitle}>Cloud</h3>
               <dl className={styles.kvList}>
                 <div className={styles.kvRow}>
-                  <dt>Basis data</dt>
+                  <dt>Database</dt>
                   <dd>{health?.storage_backend ?? "-"}</dd>
                 </div>
                 <div className={styles.kvRow}>
@@ -176,27 +176,27 @@ export default function AccountView() {
                   <dd>{health?.server_hostname ?? "-"}</dd>
                 </div>
                 <div className={styles.kvRow}>
-                  <dt>Cuaca</dt>
+                  <dt>Weather</dt>
                   <dd>Open-Meteo HTTPS</dd>
                 </div>
               </dl>
             </div>
 
             <div className={styles.pillarCol}>
-              <h3 className={styles.pillarTitle}>Model ML</h3>
+              <h3 className={styles.pillarTitle}>ML Model</h3>
               <dl className={styles.kvList}>
                 <div className={styles.kvRow}>
-                  <dt>Algoritma</dt>
+                  <dt>Algorithm</dt>
                   <dd className={modelInfo?.loaded ? styles.accentVal : undefined}>
                     {modelInfo?.model_name ?? "-"}
                   </dd>
                 </div>
                 <div className={styles.kvRow}>
-                  <dt>Kalibrasi</dt>
+                  <dt>Calibration</dt>
                   <dd>{calibrationText}</dd>
                 </div>
                 <div className={styles.kvRow}>
-                  <dt>Evaluasi</dt>
+                  <dt>Evaluation</dt>
                   <dd>
                     {modelInfo?.cv_r2_mean != null && modelInfo?.test_mae != null
                       ? `CV R² ${modelInfo.cv_r2_mean} (MAE ${modelInfo.test_mae}°C)`

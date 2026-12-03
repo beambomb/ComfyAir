@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s",
   },
   description:
-    "Pengaturan suhu AC adaptif berbasis machine learning dan estimasi penghematan listrik bulanan.",
+    "Adaptive AC temperature recommendations powered by machine learning and real-time weather.",
 };
 
 export const viewport: Viewport = {
@@ -32,11 +32,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" className={barlow.variable}>
+    <html lang="en" className={barlow.variable}>
       <body>
         <ComfortProvider>
           <a className="skip-link" href="#main-content">
-            Langsung ke konten utama
+            Skip to main content
           </a>
           <AuthGate>
             <Header />

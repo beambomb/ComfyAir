@@ -5,17 +5,17 @@ export const MODES = ["ECO", "SLEEP", "COMFORT"] as const;
 export type Mode = (typeof MODES)[number];
 
 export const MODE_LABEL: Record<Mode, string> = {
-  ECO: "Hemat",
-  SLEEP: "Tidur",
-  COMFORT: "Nyaman",
+  ECO: "Eco",
+  SLEEP: "Sleep",
+  COMFORT: "Comfort",
 };
 
 export const DEFAULT_MODE: Mode = "SLEEP";
 
 export const PERIODS = [
-  { id: "daily", label: "Harian", nights: 1 },
-  { id: "weekly", label: "Mingguan", nights: 7 },
-  { id: "monthly", label: "Bulanan", nights: 30 },
+  { id: "daily", label: "Daily", nights: 1 },
+  { id: "weekly", label: "Weekly", nights: 7 },
+  { id: "monthly", label: "Monthly", nights: 30 },
 ] as const;
 
 export type PeriodId = (typeof PERIODS)[number]["id"];

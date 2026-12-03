@@ -4,7 +4,7 @@ import Dashboard from "@/components/Dashboard";
 export const metadata: Metadata = {
   title: "ComfyAir",
   description:
-    "Dasbor ComfyAir untuk rekomendasi suhu AC berbasis machine learning dari cuaca real-time.",
+    "ComfyAir dashboard for machine-learning AC setpoint recommendations from live weather.",
 };
 
 export default function Home() {

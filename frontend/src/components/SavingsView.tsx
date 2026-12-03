@@ -95,9 +95,9 @@ export default function SavingsView() {
         tariffPerKwh: controls.tariffPerKwh,
         city,
       });
-      setNotice({ text: "Pengaturan AC disimpan ke akun", tone: "ok" });
+      setNotice({ text: "AC settings saved to account", tone: "ok" });
     } catch {
-      setNotice({ text: "Gagal menyimpan pengaturan", tone: "error" });
+      setNotice({ text: "Failed to save settings", tone: "error" });
     } finally {
       setBusy(false);
     }
@@ -117,9 +117,9 @@ export default function SavingsView() {
       });
       const updated = await fetchSavingsLogs(auth.accessToken, period);
       setLogs(updated);
-      setNotice({ text: "Penghematan dicatat ke riwayat", tone: "ok" });
+      setNotice({ text: "Savings logged to history", tone: "ok" });
     } catch {
-      setNotice({ text: "Gagal mencatat penghematan", tone: "error" });
+      setNotice({ text: "Failed to log savings", tone: "error" });
     } finally {
       setBusy(false);
     }
@@ -133,7 +133,7 @@ export default function SavingsView() {
       setLogs((prev) => prev.filter((item) => item.log_id !== logId));
       setConfirmDeleteId(null);
     } catch {
-      setNotice({ text: "Gagal menghapus catatan", tone: "error" });
+      setNotice({ text: "Failed to delete log", tone: "error" });
     } finally {
       setDeletingId(null);
     }
@@ -143,9 +143,9 @@ export default function SavingsView() {
     <main id="main-content" className={styles.main}>
       <div className="container">
         <div className={styles.topRow}>
-          <h1 className={styles.heading}>Estimasi Penghematan Listrik</h1>
+          <h1 className={styles.heading}>Electricity Savings Estimate</h1>
 
-          <div role="radiogroup" aria-label="Periode" className={styles.periodSegmented}>
+          <div role="radiogroup" aria-label="Period" className={styles.periodSegmented}>
             {PERIODS.map((p) => (
               <label
                 key={p.id}
@@ -170,15 +170,15 @@ export default function SavingsView() {
         </div>
 
         <p className={styles.desc}>
-          Perkiraan biaya listrik AC selama {activePeriod.nights} malam ({controls.hoursPerNight} jam
-          per malam) dibandingkan kebiasaan suhu konstan 20°C. Setiap kenaikan 1°C di atas 20°C
-          diperkirakan menghemat kerja kompresor sekitar 6,5%.
+          Estimated AC electricity cost over {activePeriod.nights} nights ({controls.hoursPerNight}{" "}
+          hours/night) compared to running a constant 20°C baseline. Each 1°C raised above 20°C
+          cuts compressor load by roughly 6.5%.
         </p>
 
         <p className={styles.targetContext}>
-          Target saat ini {rec.setpoint}°C ({city}) ·{" "}
+          Current target {rec.setpoint}°C ({city}) ·{" "}
           <Link href="/" className={styles.inlineLink}>
-            Ubah di Dasbor
+            Change on Dashboard
           </Link>
         </p>
 
@@ -187,7 +187,7 @@ export default function SavingsView() {
             <div className={styles.formFields}>
               <div className={styles.fieldGroup}>
                 <label htmlFor="ac-power" className={styles.fieldLabel}>
-                  Daya AC
+                  AC Capacity
                 </label>
                 <select
                   id="ac-power"
@@ -208,7 +208,7 @@ export default function SavingsView() {
 
               <div className={styles.fieldGroup}>
                 <label htmlFor="ac-tariff" className={styles.fieldLabel}>
-                  Tarif (Rp/kWh)
+                  Tariff (Rp/kWh)
                 </label>
                 <input
                   id="ac-tariff"
@@ -233,7 +233,7 @@ export default function SavingsView() {
 
               <div className={styles.fieldGroup}>
                 <label htmlFor="ac-hours" className={styles.fieldLabel}>
-                  Jam / malam
+                  Hours / night
                 </label>
                 <input
                   id="ac-hours"
@@ -259,7 +259,7 @@ export default function SavingsView() {
             </div>
 
             <p className={styles.baselineSummary}>
-              Konsumsi dasar 20°C: {formatKwh(bill.baselineKwh)} ({activePeriod.label.toLowerCase()})
+              20°C baseline usage: {formatKwh(bill.baselineKwh)} ({activePeriod.label.toLowerCase()})
             </p>
 
             {auth.status === "authenticated" ? (
@@ -270,7 +270,7 @@ export default function SavingsView() {
                   disabled={busy}
                   onClick={handleLogSavings}
                 >
-                  Catat penghematan
+                  Log savings
                 </button>
                 <button
                   type="button"
@@ -278,7 +278,7 @@ export default function SavingsView() {
                   disabled={busy || !prefsDirty}
                   onClick={handleSavePreferences}
                 >
-                  {prefsDirty ? "Simpan pengaturan" : "Tersimpan"}
+                  {prefsDirty ? "Save settings" : "Saved"}
                 </button>
                 {notice ? (
                   <span className={styles.notice} data-tone={notice.tone}>
@@ -289,28 +289,28 @@ export default function SavingsView() {
             ) : (
               <p className={styles.guestPrompt}>
                 <Link href="/login?next=/penghematan" className={styles.guestLink}>
-                  Masuk
+                  Sign in
                 </Link>{" "}
-                untuk menyimpan pengaturan dan riwayat penghematan.
+                to save preferences and track savings history.
               </p>
             )}
           </div>
 
           <dl className={styles.costList}>
             <div className={styles.costRow}>
-              <dt>Biaya di 20°C</dt>
+              <dt>Cost at 20°C</dt>
               <dd>{formatRupiah(bill.baselineRp)}</dd>
             </div>
             <div className={styles.costRow}>
               <dt>
-                Biaya di {rec.setpoint}°C (Mode {MODE_LABEL[controls.mode]})
+                Cost at {rec.setpoint}°C ({MODE_LABEL[controls.mode]} Mode)
               </dt>
               <dd>{formatRupiah(bill.optimizedRp)}</dd>
             </div>
             <div className={`${styles.costRow} ${styles.totalRow}`}>
               <dt>
                 <span className={styles.totalLabel}>
-                  Hemat ({activePeriod.label.toLowerCase()})
+                  Saved ({activePeriod.label.toLowerCase()})
                 </span>
                 <span className={styles.totalPct}>{formatPercent(rec.savingsPercent)}</span>
               </dt>
@@ -320,7 +320,7 @@ export default function SavingsView() {
             <div className={styles.compareBars} aria-hidden="true">
               <div className={styles.compareBarItem}>
                 <div className={styles.compareBarHead}>
-                  <span>Acuan 20°C</span>
+                  <span>20°C Baseline</span>
                   <span>{formatRupiah(bill.baselineRp)}</span>
                 </div>
                 <div className={styles.compareTrack}>
@@ -347,30 +347,30 @@ export default function SavingsView() {
           <section aria-labelledby="history-heading" className={styles.historySection}>
             <div className={styles.historyHeader}>
               <h2 id="history-heading" className={styles.historyTitle}>
-                Riwayat Penghematan
+                Savings History
               </h2>
               {logs.length > 0 ? (
                 <span className={styles.historyTotal}>
-                  Total hemat: <strong>{formatRupiah(totalSavedRp)}</strong>
+                  Total saved: <strong>{formatRupiah(totalSavedRp)}</strong>
                 </span>
               ) : null}
             </div>
 
             {logs.length === 0 ? (
               <p className={styles.emptyText}>
-                Belum ada catatan penghematan untuk periode ini.
+                No savings logs recorded for this period yet.
               </p>
             ) : (
               <div className={styles.tableWrap}>
                 <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th scope="col">Tanggal</th>
-                      <th scope="col">Dasar 20°C</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">20°C Baseline</th>
                       <th scope="col">Optimal</th>
-                      <th scope="col">Penghematan</th>
+                      <th scope="col">Savings</th>
                       <th scope="col">
-                        <span className="visually-hidden">Aksi</span>
+                        <span className="visually-hidden">Actions</span>
                       </th>
                     </tr>
                   </thead>
@@ -390,7 +390,7 @@ export default function SavingsView() {
                                 disabled={deletingId === row.log_id}
                                 onClick={() => void handleDeleteLog(row.log_id)}
                               >
-                                {deletingId === row.log_id ? "Menghapus..." : "Yakin"}
+                                {deletingId === row.log_id ? "Deleting..." : "Confirm"}
                               </button>
                               <button
                                 type="button"
@@ -398,7 +398,7 @@ export default function SavingsView() {
                                 disabled={deletingId === row.log_id}
                                 onClick={() => setConfirmDeleteId(null)}
                               >
-                                Batal
+                                Cancel
                               </button>
                             </span>
                           ) : (
@@ -408,7 +408,7 @@ export default function SavingsView() {
                               disabled={deletingId === row.log_id}
                               onClick={() => setConfirmDeleteId(row.log_id)}
                             >
-                              Hapus
+                              Delete
                             </button>
                           )}
                         </td>

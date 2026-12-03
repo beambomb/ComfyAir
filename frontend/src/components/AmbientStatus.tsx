@@ -7,8 +7,8 @@ import styles from "./AmbientStatus.module.css";
 
 const THEME_LABEL: Record<ThemeMode, string> = {
   auto: "Auto",
-  light: "Terang",
-  dark: "Gelap",
+  light: "Light",
+  dark: "Dark",
 };
 
 function formatSimTime(minutes: number): string {

@@ -16,7 +16,7 @@ import styles from "./AdminView.module.css";
 type AdminPeriod = "all" | PeriodId;
 
 const PERIOD_OPTIONS: readonly { id: AdminPeriod; label: string }[] = [
-  { id: "all", label: "Semua" },
+  { id: "all", label: "All" },
   ...PERIODS.map((p) => ({ id: p.id, label: p.label })),
 ];
 
@@ -64,7 +64,7 @@ export default function AdminView() {
         if (!active) return;
         setUsers((prev) => prev ?? []);
         setNotice({
-          text: err instanceof Error ? err.message : "Gagal memuat daftar pengguna",
+          text: err instanceof Error ? err.message : "Failed to load user list",
           tone: "error",
         });
       });
@@ -84,7 +84,7 @@ export default function AdminView() {
         if (!active) return;
         setLogs((prev) => prev ?? []);
         setNotice({
-          text: err instanceof Error ? err.message : "Gagal memuat log penghematan",
+          text: err instanceof Error ? err.message : "Failed to load savings logs",
           tone: "error",
         });
       });
@@ -106,7 +106,7 @@ export default function AdminView() {
       setLogs(logRows);
     } catch (err) {
       setNotice({
-        text: err instanceof Error ? err.message : "Gagal memuat ulang data admin",
+        text: err instanceof Error ? err.message : "Failed to refresh admin data",
         tone: "error",
       });
     } finally {
@@ -126,10 +126,10 @@ export default function AdminView() {
         setUserFilter("others");
       }
       setConfirmDeleteId(null);
-      setNotice({ text: `Pengguna ${target.name} dihapus`, tone: "ok" });
+      setNotice({ text: `User ${target.name} deleted`, tone: "ok" });
     } catch (err) {
       setNotice({
-        text: err instanceof Error ? err.message : "Gagal menghapus pengguna",
+        text: err instanceof Error ? err.message : "Failed to delete user",
         tone: "error",
       });
     } finally {
@@ -148,12 +148,12 @@ export default function AdminView() {
       <main id="main-content" className={styles.main}>
         <div className="container">
           <div className={styles.deniedCard}>
-            <h1 className={styles.deniedTitle}>Akses khusus administrator</h1>
+            <h1 className={styles.deniedTitle}>Administrator access only</h1>
             <p className={styles.deniedText}>
-              Halaman ini hanya tersedia untuk akun dengan peran administrator.
+              This page is only available to accounts with the administrator role.
             </p>
             <Link href="/" className={styles.backBtn}>
-              Kembali ke Dasbor
+              Back to Dashboard
             </Link>
           </div>
         </div>
@@ -170,9 +170,9 @@ export default function AdminView() {
       <div className="container">
         <div className={styles.topRow}>
           <div>
-            <h1 className={styles.heading}>Panel Admin</h1>
+            <h1 className={styles.heading}>Admin Console</h1>
             <p className={styles.subdesc}>
-              Pantau log penghematan seluruh pengguna dan kelola akun terdaftar.
+              Monitor savings logs across all users and manage registered accounts.
             </p>
           </div>
 
@@ -188,47 +188,47 @@ export default function AdminView() {
               disabled={refreshing}
               onClick={() => void handleRefresh()}
             >
-              {refreshing ? "Memuat..." : "Muat ulang"}
+              {refreshing ? "Refreshing..." : "Refresh"}
             </button>
           </div>
         </div>
 
         <dl className={styles.summaryGrid}>
           <div className={styles.summaryItem}>
-            <dt>Pengguna Terdaftar</dt>
+            <dt>Registered Users</dt>
             <dd>{userList.length}</dd>
           </div>
           <div className={styles.summaryItem}>
-            <dt>Log Ditampilkan</dt>
+            <dt>Shown Logs</dt>
             <dd>{logList.length}</dd>
           </div>
           <div className={styles.summaryItem}>
-            <dt>Total Hemat</dt>
+            <dt>Total Saved</dt>
             <dd className={styles.accentVal}>{formatRupiah(shownSavedTotal)}</dd>
           </div>
         </dl>
 
         <section aria-labelledby="admin-users-heading" className={styles.section}>
           <h2 id="admin-users-heading" className={styles.subheading}>
-            Daftar Pengguna
+            Users
           </h2>
 
           {users === null ? (
-            <p className={styles.emptyText}>Memuat pengguna...</p>
+            <p className={styles.emptyText}>Loading users...</p>
           ) : userList.length === 0 ? (
-            <p className={styles.emptyText}>Belum ada pengguna terdaftar.</p>
+            <p className={styles.emptyText}>No registered users yet.</p>
           ) : (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th scope="col">Pengguna</th>
+                    <th scope="col">User</th>
                     <th scope="col">Email</th>
-                    <th scope="col">Preferensi</th>
-                    <th scope="col">Log</th>
-                    <th scope="col">Total Hemat</th>
+                    <th scope="col">Preferences</th>
+                    <th scope="col">Logs</th>
+                    <th scope="col">Total Saved</th>
                     <th scope="col">
-                      <span className="visually-hidden">Aksi</span>
+                      <span className="visually-hidden">Actions</span>
                     </th>
                   </tr>
                 </thead>
@@ -243,15 +243,15 @@ export default function AdminView() {
                             className={styles.rolePill}
                             data-role={u.role === "admin" ? "admin" : "user"}
                           >
-                            {u.role === "admin" ? "Admin" : "Pengguna"}
+                            {u.role === "admin" ? "Admin" : "User"}
                           </span>
-                          {isSelf ? <span className={styles.selfTag}>(Anda)</span> : null}
+                          {isSelf ? <span className={styles.selfTag}>(You)</span> : null}
                         </td>
                         <td className={styles.mutedCell}>{u.email}</td>
                         <td className={styles.mutedCell}>
                           {u.preferred_city} · {u.ac_power_pk} PK
                         </td>
-                        <td>{u.savings_log_count} catatan</td>
+                        <td>{u.savings_log_count} logs</td>
                         <td className={styles.savedCell}>{formatRupiah(u.total_saved_idr)}</td>
                         <td className={styles.actionCell}>
                           <div className={styles.rowActions}>
@@ -260,10 +260,10 @@ export default function AdminView() {
                               className={styles.inspectBtn}
                               onClick={() => handleInspectUserLogs(u.user_id)}
                             >
-                              Lihat log
+                              View logs
                             </button>
                             {isSelf ? (
-                              <span className={styles.selfActiveText}>Akun aktif</span>
+                              <span className={styles.selfActiveText}>Active account</span>
                             ) : confirmDeleteId === u.user_id ? (
                               <span className={styles.confirmRow}>
                                 <button
@@ -272,7 +272,7 @@ export default function AdminView() {
                                   disabled={deletingId === u.user_id}
                                   onClick={() => void handleDeleteUser(u)}
                                 >
-                                  {deletingId === u.user_id ? "Menghapus..." : "Yakin"}
+                                  {deletingId === u.user_id ? "Deleting..." : "Confirm"}
                                 </button>
                                 <button
                                   type="button"
@@ -280,7 +280,7 @@ export default function AdminView() {
                                   disabled={deletingId === u.user_id}
                                   onClick={() => setConfirmDeleteId(null)}
                                 >
-                                  Batal
+                                  Cancel
                                 </button>
                               </span>
                             ) : (
@@ -290,7 +290,7 @@ export default function AdminView() {
                                 disabled={deletingId === u.user_id}
                                 onClick={() => setConfirmDeleteId(u.user_id)}
                               >
-                                Hapus
+                                Delete
                               </button>
                             )}
                           </div>
@@ -311,18 +311,18 @@ export default function AdminView() {
         >
           <div className={styles.logsHeader}>
             <h2 id="admin-logs-heading" className={styles.subheading}>
-              Log Penghematan Pengguna
+              User Savings Logs
             </h2>
 
             <div className={styles.filterBar}>
               <select
-                aria-label="Filter pengguna"
+                aria-label="Filter users"
                 className={styles.userSelect}
                 value={userFilter}
                 onChange={(e) => setUserFilter(e.target.value)}
               >
-                <option value="others">Semua pengguna lain</option>
-                <option value="all">Semua pengguna</option>
+                <option value="others">All other users</option>
+                <option value="all">All users</option>
                 {userList.map((u) => (
                   <option key={u.user_id} value={u.user_id}>
                     {u.name} ({u.email})
@@ -330,7 +330,7 @@ export default function AdminView() {
                 ))}
               </select>
 
-              <div role="radiogroup" aria-label="Filter periode" className={styles.periodSegmented}>
+              <div role="radiogroup" aria-label="Filter period" className={styles.periodSegmented}>
                 {PERIOD_OPTIONS.map((p) => (
                   <label
                     key={p.id}
@@ -353,19 +353,19 @@ export default function AdminView() {
           </div>
 
           {logs === null ? (
-            <p className={styles.emptyText}>Memuat log penghematan...</p>
+            <p className={styles.emptyText}>Loading savings logs...</p>
           ) : logList.length === 0 ? (
-            <p className={styles.emptyText}>Belum ada catatan penghematan untuk filter ini.</p>
+            <p className={styles.emptyText}>No savings logs found for this filter.</p>
           ) : (
             <div className={styles.tableWrap}>
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th scope="col">Pengguna</th>
-                    <th scope="col">Tanggal</th>
-                    <th scope="col">Dasar 20°C</th>
+                    <th scope="col">User</th>
+                    <th scope="col">Date</th>
+                    <th scope="col">20°C Baseline</th>
                     <th scope="col">Optimal</th>
-                    <th scope="col">Penghematan</th>
+                    <th scope="col">Savings</th>
                   </tr>
                 </thead>
                 <tbody>

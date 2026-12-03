@@ -16,25 +16,25 @@ export default function SleepDebtChart({ targetHours, plannedHours }: Props) {
 
   const statusText =
     Math.abs(gap) < 0.05
-      ? "pas target"
+      ? "on target"
       : gap < 0
-        ? `kurang ${Math.abs(gap).toFixed(1)} jam`
-        : `lebih +${gap.toFixed(1)} jam`;
+        ? `${Math.abs(gap).toFixed(1)} hrs short`
+        : `+${gap.toFixed(1)} hrs surplus`;
 
   return (
     <div className={styles.debtVisualWrap}>
       <div className={styles.debtVisualHeader}>
-        <span className={styles.chartCaption}>Jadwal vs Target</span>
+        <span className={styles.chartCaption}>Schedule vs Target</span>
         <span className={styles.debtTargetTag}>
-          Target {targetHours.toFixed(1)} jam
+          Target {targetHours.toFixed(1)} hrs
         </span>
       </div>
 
       <div className={styles.bulletRow}>
         <div className={styles.bulletLabelRow}>
-          <span>Jadwal malam ini</span>
+          <span>Tonight&apos;s schedule</span>
           <strong>
-            {plannedHours.toFixed(1)} jam · {statusText}
+            {plannedHours.toFixed(1)} hrs · {statusText}
           </strong>
         </div>
         <div className={styles.bulletTrack}>

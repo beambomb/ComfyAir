@@ -129,16 +129,16 @@ export function computeSleepDebt(
     Math.min(100, Math.round(100 - durationPenalty - surplusPenalty)),
   );
 
-  let statusLabel = "Ritme Optimal";
+  let statusLabel = "Optimal Rhythm";
   let advice =
-    "Durasi jadwal sudah memenuhi kebutuhan harian. Suhu bertahap menjaga fase REM tetap pulas tanpa kedinginan.";
+    "Your schedule meets daily sleep needs. Keep gradual AC setpoint comfort to protect deep and REM sleep.";
 
   if (nightlyDelta < -0.75) {
-    statusLabel = "Kurang Tidur";
-    advice = `Jadwal masih kurang ${Math.abs(nightlyDelta).toFixed(1)} jam/malam. Jika rutin, terkumpul utang ${weeklyDebt.toFixed(1)} jam dalam 7 hari — sebaiknya majukan jam tidur.`;
+    statusLabel = "Short Sleep";
+    advice = `Your schedule is short by ${Math.abs(nightlyDelta).toFixed(1)} hrs/night. Repeating this builds ${weeklyDebt.toFixed(1)} hrs of weekly sleep debt — consider moving bedtime earlier.`;
   } else if (nightlyDelta < -0.05) {
-    statusLabel = "Sedikit Kurang";
-    advice = `Jadwal kurang ${Math.round(Math.abs(nightlyDelta) * 60)} menit dari target ${dailyNeed.toFixed(1)} jam. Majukan jam tidur agar bebas utang mingguan.`;
+    statusLabel = "Slightly Short";
+    advice = `Your schedule is ${Math.round(Math.abs(nightlyDelta) * 60)} min short of your ${dailyNeed.toFixed(1)} hr target. Shift bedtime earlier to avoid weekly sleep debt.`;
   }
 
   return {

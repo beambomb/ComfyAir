@@ -13,16 +13,16 @@ import { useComfortDispatch, useComfortState } from "./ComfortProvider";
 import styles from "./Dashboard.module.css";
 
 const FEEDBACK_OPTIONS: readonly { rating: ComfortRating; label: string }[] = [
-  { rating: "too_cold", label: "Terlalu dingin" },
-  { rating: "just_right", label: "Pas" },
-  { rating: "too_warm", label: "Terlalu panas" },
+  { rating: "too_cold", label: "Too cold" },
+  { rating: "just_right", label: "Just right" },
+  { rating: "too_warm", label: "Too warm" },
 ];
 
 const TIME_PRESETS: readonly { label: string; minutes: number }[] = [
-  { label: "Pagi", minutes: 8 * 60 },
-  { label: "Siang", minutes: 13 * 60 },
-  { label: "Senja", minutes: 17 * 60 + 30 },
-  { label: "Malam", minutes: 22 * 60 },
+  { label: "Morning", minutes: 8 * 60 },
+  { label: "Noon", minutes: 13 * 60 },
+  { label: "Dusk", minutes: 17 * 60 + 30 },
+  { label: "Night", minutes: 22 * 60 },
 ];
 
 function formatMinutesHHMM(minutes: number): string {
@@ -71,21 +71,21 @@ export default function Dashboard() {
   const isTurnOffSuggested = controls.power && rec.setpoint > controls.outdoorTemp;
   const activeTimeMinutes = controls.simulatedMinutes ?? currentWibMinutes();
 
-  let setpointStatusText = "AC dalam keadaan mati";
+  let setpointStatusText = "AC is turned off";
   let statusTone: "cooling" | "warn" | "off" = "off";
   if (controls.power) {
     if (isTurnOffSuggested) {
-      setpointStatusText = "Disarankan untuk tidak menyalakan AC";
+      setpointStatusText = "Consider turning off the AC";
       statusTone = "warn";
     } else if (tempDiff > 0) {
-      setpointStatusText = `${tempDiff}°C lebih sejuk dari udara luar`;
+      setpointStatusText = `${tempDiff}°C cooler than outdoor air`;
       statusTone = "cooling";
     } else {
-      setpointStatusText = "Setara dengan suhu udara luar";
+      setpointStatusText = "Matches outdoor air temperature";
       statusTone = "cooling";
     }
     if (!isTurnOffSuggested && rec.personalBiasC !== 0) {
-      setpointStatusText += " · dikalibrasi personal";
+      setpointStatusText += " · personally calibrated";
     }
   }
 
@@ -125,11 +125,11 @@ export default function Dashboard() {
       dispatch({ type: "feedback/bump" });
       const biasTxt =
         res.personal_bias_c === 0
-          ? "Preferensi dicatat"
-          : `Preferensi dicatat (kalibrasi ${res.personal_bias_c > 0 ? "+" : ""}${res.personal_bias_c}°C)`;
+          ? "Preference saved"
+          : `Preference saved (calibration ${res.personal_bias_c > 0 ? "+" : ""}${res.personal_bias_c}°C)`;
       setFbNotice({ text: biasTxt, tone: "ok" });
     } catch {
-      setFbNotice({ text: "Perlu koneksi API untuk kalibrasi", tone: "error" });
+      setFbNotice({ text: "API connection required for calibration", tone: "error" });
     } finally {
       setFbBusy(false);
     }
@@ -142,9 +142,9 @@ export default function Dashboard() {
       await resetComfortFeedback(auth.accessToken);
       setLastRating(null);
       dispatch({ type: "feedback/bump" });
-      setFbNotice({ text: "Kalibrasi direset ke bawaan", tone: "ok" });
+      setFbNotice({ text: "Calibration reset to default", tone: "ok" });
     } catch {
-      setFbNotice({ text: "Gagal mereset kalibrasi", tone: "error" });
+      setFbNotice({ text: "Failed to reset calibration", tone: "error" });
     } finally {
       setFbBusy(false);
     }
@@ -163,7 +163,7 @@ export default function Dashboard() {
   return (
     <main id="main-content" className={styles.main}>
       <div className="container">
-        <h1 className="visually-hidden">Dasbor ComfyAir</h1>
+        <h1 className="visually-hidden">ComfyAir Dashboard</h1>
 
         <div className={styles.dashboardGrid}>
           <section aria-labelledby="section-setpoint" className={styles.setpointCol}>
@@ -173,7 +173,7 @@ export default function Dashboard() {
               </h2>
               <span className={styles.statusBeacon} data-tone={statusTone} aria-hidden="true" />
               {controls.power && (predicting || weather.status === "loading") ? (
-                <span className={styles.updatingTag}>Memperbarui...</span>
+                <span className={styles.updatingTag}>Updating...</span>
               ) : null}
             </div>
 
@@ -219,7 +219,7 @@ export default function Dashboard() {
                 aria-pressed={controls.power}
                 onClick={() => dispatch({ type: "power/toggle" })}
               >
-                {controls.power ? "Matikan" : "Nyalakan"}
+                {controls.power ? "Turn Off" : "Turn On"}
               </button>
             </div>
 
@@ -233,7 +233,7 @@ export default function Dashboard() {
             {controls.power && link !== "offline" ? (
               <div className={styles.feedbackSection}>
                 <div className={styles.feedbackHeader}>
-                  <span className={styles.feedbackLabel}>Bagaimana suhu ini?</span>
+                  <span className={styles.feedbackLabel}>How does this feel?</span>
                   {rec.feedbackCount > 0 ? (
                     <button
                       type="button"
@@ -241,7 +241,7 @@ export default function Dashboard() {
                       disabled={fbBusy}
                       onClick={handleResetCalibration}
                     >
-                      Reset kalibrasi
+                      Reset calibration
                     </button>
                   ) : null}
                 </div>
@@ -271,15 +271,15 @@ export default function Dashboard() {
 
             <p className="visually-hidden" aria-live="polite" aria-atomic="true">
               {controls.power
-                ? `Setpoint ${rec.setpoint} derajat Celsius, mode ${MODE_LABEL[controls.mode]}.`
-                : "AC dimatikan."}
+                ? `Setpoint ${rec.setpoint} degrees Celsius, ${MODE_LABEL[controls.mode]} mode.`
+                : "AC is turned off."}
             </p>
           </section>
 
           <section aria-labelledby="section-cuaca" className={styles.weatherCol}>
             <div className={styles.weatherHeader}>
               <h2 id="section-cuaca" className={styles.blockLabel}>
-                Cuaca
+                Weather
               </h2>
 
               <div className={styles.weatherActions}>
@@ -295,7 +295,7 @@ export default function Dashboard() {
                     Reset
                   </button>
                 ) : weather.status === "sample" ? (
-                  <span className={styles.sampleTag}>Contoh</span>
+                  <span className={styles.sampleTag}>Sample</span>
                 ) : null}
 
                 <button
@@ -304,11 +304,11 @@ export default function Dashboard() {
                   aria-pressed={simMode}
                   onClick={() => setSimMode((prev) => !prev)}
                 >
-                  {simMode ? "Selesai" : "Simulasi"}
+                  {simMode ? "Done" : "Simulate"}
                 </button>
 
                 <select
-                  aria-label="Pilih kota"
+                  aria-label="Select city"
                   className={styles.citySelect}
                   value={city}
                   onChange={(e) => handleCityChange(e.target.value)}
@@ -328,7 +328,7 @@ export default function Dashboard() {
               <div className={styles.timeSimBox}>
                 <div className={styles.timeSimHeader}>
                   <label htmlFor="sim-time-slider" className={styles.metricLabel}>
-                    Simulasi Jam
+                    Simulated Time
                   </label>
                   <span className={styles.timeSimReadout}>
                     {formatMinutesHHMM(activeTimeMinutes)} WIB
@@ -366,7 +366,7 @@ export default function Dashboard() {
               <div className={styles.metricRow}>
                 <div className={styles.metricReadout}>
                   <span className={styles.metricLabel} id="label-sim-temp">
-                    Suhu Luar
+                    Outdoor Temp
                   </span>
                   <output className={styles.metricValue}>{controls.outdoorTemp}°C</output>
                 </div>
@@ -374,7 +374,7 @@ export default function Dashboard() {
                   <div className={styles.simMetricControls}>
                     <input
                       type="range"
-                      aria-label="Geser simulasi suhu luar"
+                      aria-label="Adjust simulated outdoor temperature"
                       min={OUTDOOR.min}
                       max={OUTDOOR.max}
                       step={OUTDOOR.step}
@@ -388,7 +388,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         className={styles.stepButton}
-                        aria-label="Turunkan suhu luar 1 derajat"
+                        aria-label="Decrease outdoor temperature by 1 degree"
                         aria-disabled={atMinTemp}
                         onClick={() => {
                           if (!atMinTemp) dispatch({ type: "temp/step", delta: -1 });
@@ -399,7 +399,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         className={styles.stepButton}
-                        aria-label="Naikkan suhu luar 1 derajat"
+                        aria-label="Increase outdoor temperature by 1 degree"
                         aria-disabled={atMaxTemp}
                         onClick={() => {
                           if (!atMaxTemp) dispatch({ type: "temp/step", delta: 1 });
@@ -412,10 +412,10 @@ export default function Dashboard() {
                 ) : (
                   <span className={styles.liveSource}>
                     {controls.touched
-                      ? "Simulasi manual"
+                      ? "Manual simulation"
                       : weather.status === "live"
                         ? "Open-Meteo live"
-                        : "Memuat..."}
+                        : "Loading..."}
                   </span>
                 )}
               </div>
@@ -423,7 +423,7 @@ export default function Dashboard() {
               <div className={styles.metricRow}>
                 <div className={styles.metricReadout}>
                   <span className={styles.metricLabel} id="label-sim-humidity">
-                    Kelembapan
+                    Humidity
                   </span>
                   <output className={styles.metricValue}>{controls.humidity}%</output>
                 </div>
@@ -431,7 +431,7 @@ export default function Dashboard() {
                   <div className={styles.simMetricControls}>
                     <input
                       type="range"
-                      aria-label="Geser simulasi kelembapan"
+                      aria-label="Adjust simulated humidity"
                       min={HUMIDITY.min}
                       max={HUMIDITY.max}
                       step={HUMIDITY.step}
@@ -449,7 +449,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         className={styles.stepButton}
-                        aria-label="Turunkan kelembapan 5 persen"
+                        aria-label="Decrease humidity by 5 percent"
                         aria-disabled={atMinHum}
                         onClick={() => {
                           if (!atMinHum) dispatch({ type: "humidity/step", delta: -5 });
@@ -460,7 +460,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         className={styles.stepButton}
-                        aria-label="Naikkan kelembapan 5 persen"
+                        aria-label="Increase humidity by 5 percent"
                         aria-disabled={atMaxHum}
                         onClick={() => {
                           if (!atMaxHum) dispatch({ type: "humidity/step", delta: 5 });
@@ -471,7 +471,7 @@ export default function Dashboard() {
                     </div>
                   </div>
                 ) : (
-                  <span className={styles.liveSource}>Indeks panas {rec.heatIndexC}°C</span>
+                  <span className={styles.liveSource}>Heat index {rec.heatIndexC}°C</span>
                 )}
               </div>
             </div>

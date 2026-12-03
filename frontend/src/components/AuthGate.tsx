@@ -32,7 +32,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
     return (
       <div className={styles.gateShell} role="status" aria-live="polite">
         <p className={styles.gateText}>
-          {auth.ready ? "Mengalihkan ke halaman masuk..." : "Memeriksa sesi akun..."}
+          {auth.ready ? "Redirecting to sign in..." : "Checking account session..."}
         </p>
       </div>
     );
