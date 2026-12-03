@@ -1,17 +1,17 @@
 # Arsitektur Sistem ComfyAir
 
-ComfyAir dirancang menggunakan arsitektur *decoupled full-stack* yang memisahkan antarmuka web minimalis 3 halaman (Next.js) dengan layanan API cerdas (FastAPI + XGBoost) dan penyimpanan relasional *cloud* (Supabase PostgreSQL / SQLite).
+ComfyAir dirancang menggunakan arsitektur *decoupled full-stack* yang memisahkan antarmuka web 5 halaman (Next.js) dengan layanan API cerdas (FastAPI + XGBoost) dan penyimpanan relasional *cloud* 10 tabel (Supabase PostgreSQL / cadangan SQLite).
 
 ## Diagram Arsitektur
 
 ```mermaid
 flowchart LR
-    User["Pengguna (Desktop / Mobile)"] -->|HTTP/HTTPS & WebSocket| FE["Frontend Next.js (Dasbor, Penghematan, Akun)"]
+    User["Pengguna (Desktop / Mobile)"] -->|HTTP/HTTPS & WebSocket| FE["Frontend Next.js (Dasbor, Jadwal, Penghematan, Admin, Akun)"]
     FE -->|REST JSON + Bearer JWT| API["Backend FastAPI (/api/v1)"]
     FE -->|WS /api/v1/ws/telemetry| WS["Telemetry WebSocket Hub"]
     API -->|HTTPS + 10m TTL Cache| Meteo["Open-Meteo Weather API"]
     API -->|Feature Engineering + Calibration| ML["XGBRegressor (ASHRAE II)"]
-    API -->|Cloud Primary| Supa["Supabase PostgreSQL (9 Tabel)"]
+    API -->|Cloud Primary| Supa["Supabase PostgreSQL (10 Tabel)"]
     API -->|Local Fallback| SQLite["SQLite (comfyair.db)"]
 ```
 
@@ -31,9 +31,9 @@ flowchart LR
 
 ## 2. Implementasi Komputasi Awan
 
-- **Database-as-a-Service (Supabase PostgreSQL):** Menggunakan skema 9 tabel ([backend/schema.sql](../backend/schema.sql)): `roles`, `users`, `sessions`, `refresh_tokens`, `user_preferences`, `comfort_feedback`, `weather_data`, `temperature_recommendations`, dan `energy_saving_logs`.
+- **Database-as-a-Service (Supabase PostgreSQL):** Menggunakan skema 10 tabel ([backend/schema.sql](../backend/schema.sql)): `roles`, `users`, `sessions`, `refresh_tokens`, `user_preferences`, `comfort_feedback`, `weather_data`, `temperature_recommendations`, `energy_saving_logs`, dan `sleep_schedules`.
 - **Automatic Local Fallback:** Apabila variabel `SUPABASE_URL` dan `SUPABASE_KEY` belum diisi saat pengembangan lokal, [storage.py](../backend/app/core/storage.py) otomatis menginisialisasi skema identik pada `SQLite` lokal dengan akun demo siap pakai.
-- **Containerization & Cloud Hosting:** `backend/Dockerfile` dan `frontend/Dockerfile` membungkus layanan dalam kontainer independen pada jaringan Docker `comfyair-net`, dengan templat deployment untuk **Microsoft Azure Web App / Container Apps** dan **GitHub Pages**.
+- **Containerization & Cloud Hosting:** `backend/Dockerfile` dan `frontend/Dockerfile` membungkus layanan dalam kontainer independen pada jaringan Docker `comfyair-net`, dengan templat deployment untuk **Microsoft Azure Web App / Container Apps** (`deploy-azure.yml`) dan ekspor statis Next.js (`frontend/out` di `/ComfyAir`) pada **GitHub Pages** (`deploy-pages.yml`).
 
 ---
 

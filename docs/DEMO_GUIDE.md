@@ -28,27 +28,28 @@ Panduan langkah demi langkah untuk menjalankan dan mendemonstrasikan seluruh fit
 
 ---
 
-## Alur Demo Langsung (4 Menit)
+## Alur Demo Langsung
 
 ### 1. Halaman Masuk (`/login`) & Dasbor (`/`) — Autentikasi, Pilar AI, Kalibrasi, & Jaringan
 1. Buka `http://localhost:3000/` saat belum masuk (otomatis diarahkan ke `/login`), lalu pilih tombol **Pengguna Demo** (`demo@comfyair.id`) atau **Admin Demo** (`admin@comfyair.id`) untuk masuk ke `/`.
-2. Tunjukkan angka **Setpoint** hasil prediksi model ML (`XGBRegressor`) beserta baris info `Indeks panas ...°C`.
-3. Ganti kota pada pemilih **Cuaca** (misal `Yogyakarta` -> `Jakarta`) dan perhatikan data suhu/kelembapan diambil dari endpoint server `/api/v1/weather` dan langsung memperbarui prediksi ML.
-4. Ubah mode (`Hemat`, `Tidur`, `Nyaman`) atau geser tombol `−` / `+` pada suhu & kelembapan untuk memperlihatkan perubahan *setpoint* secara adaptif, lalu tekan `Reset` untuk kembali ke cuaca *live*.
-5. Klik tombol umpan balik **Terlalu dingin** / **Pas** / **Terlalu panas** untuk menunjukkan bagaimana ComfyAir menyimpan preferensi pengguna dan menampilkan penyesuaian `kalibrasi +...°C` langsung pada rekomendasi ML, lalu tekan **Reset kalibrasi** bila ingin mengembalikan ke setelan dasar.
+2. Tunjukkan angka **Setpoint** hasil prediksi model ML (`XGBRegressor`) beserta baris info `Heat index ...°C`.
+3. Ganti kota pada pemilih **Weather** (misal `Yogyakarta` -> `Jakarta`) dan perhatikan data suhu/kelembapan diambil dari endpoint server `/api/v1/weather` dan langsung memperbarui prediksi ML.
+4. Ubah mode (`Eco`, `Sleep`, `Comfort`) atau gunakan tombol **Simulate** untuk memperlihatkan perubahan *setpoint* secara adaptif.
+5. Klik tombol umpan balik **Too cold** / **Just right** / **Too warm** untuk menunjukkan bagaimana ComfyAir menyimpan preferensi pengguna ke database dan menyesuaikan prediksi ML berikutnya.
 
-### 2. Halaman Penghematan (`/penghematan`) — Filter Periode & Pencatatan Cloud (FR 8 & FR 9)
-1. Uji filter periode **Harian**, **Mingguan**, dan **Bulanan** untuk melihat perubahan biaya baseline `20°C` vs biaya *setpoint* optimal.
-2. Ubah **Daya AC** (`1,5 PK`), **Tarif listrik**, dan **Jam / malam**, lalu perhatikan perhitungan kWh dasar dan penghematan Rupiah berubah real-time.
+### 2. Halaman Jadwal Tidur (`/jadwal`) — Pelacak Utang Tidur (*Sleep Debt*)
+1. Buka tab **Sleep** (`/jadwal`) untuk mengatur jam tidur (`Bedtime`) dan jam bangun (`Wake time`), misalnya `22:30`–`06:00`, serta target tidur ideal per malam (`8.0 hrs / night`).
+2. Perhatikan sistem langsung menghitung skor kesiapan tidur (`Score 91/100`), durasi malam ini (`7.5 hrs`), dan proyeksi utang tidur 7 hari (`3.5 hrs`), lengkap dengan rekomendasi jadwal dari *AI Sleep Assistant*.
 
-### 3. Halaman Akun & Diagnostik Sistem (`/akun`) — Pilar Cloud & Autentikasi (FR 1 & FR 2)
-1. Tunjukkan profil akun aktif `demo@comfyair.id` beserta tombol keluar di bagian atas.
-2. Tunjukkan panel **Informasi Sistem** yang membaca langsung dari `/api/v1/health`, `/api/v1/model/info`, `/api/v1/feedback`, dan `WS /api/v1/ws/telemetry`:
-   - Status API & WebSocket **Aktif**
-   - IP Klien & *Backend* penyimpanan (`Supabase PostgreSQL` / `SQLite Lokal`)
-   - Kalibrasi ML personal & status model ML aktif (`XGBRegressor`, CV R² `0,4594`, MAE `0,8751°C`)
-3. Kembali ke `/penghematan` dan tekan **Catat penghematan** untuk menyimpan log ke tabel `energy_saving_logs`, lalu buktikan data muncul pada **Riwayat Penghematan** dan bertahan setelah *refresh* browser.
+### 3. Halaman Penghematan (`/penghematan`) — Filter Periode & Pencatatan Cloud (FR 8 & FR 9)
+1. Uji filter periode **Daily**, **Weekly**, dan **Monthly** untuk melihat perubahan biaya baseline `20°C` vs biaya *setpoint* optimal.
+2. Ubah **AC Capacity** (`1.5 PK`), **Tariff (Rp/kWh)**, dan **Hours / night**, lalu perhatikan perhitungan kWh dasar dan penghematan Rupiah berubah secara langsung.
+3. Tekan tombol **Log savings** untuk menyimpan log ke tabel `energy_saving_logs`.
 
-### 4. Panel Admin (`/admin`) — Monitoring Log & Manajemen Pengguna (Role `admin`)
+### 4. Halaman Akun (`/akun`) — Pilar Cloud & Autentikasi (FR 1 & FR 2)
+1. Tunjukkan profil akun aktif beserta pengaturan kota, kapasitas PK AC, tarif listrik, dan tombol keluar di bagian atas.
+2. Tunjukkan informasi status koneksi API dan penyimpanan basis data (`Supabase PostgreSQL` / `SQLite Lokal`).
+
+### 5. Panel Admin (`/admin`) — Monitoring Log & Manajemen Pengguna (Role `admin`)
 1. Masuk menggunakan tombol **Admin Demo** (`admin@comfyair.id`) pada `/login` sehingga tab **Admin** muncul pada navigasi.
-2. Buka `/admin` untuk melihat daftar seluruh akun terdaftar (`Daftar Pengguna`), memfilter **Log Penghematan Pengguna** milik pengguna lain (`Semua pengguna lain` atau per akun tertentu), serta menghapus akun pengguna lain melalui konfirmasi *inline* `Yakin` / `Batal`.
+2. Buka `/admin` untuk melihat ringkasan pengguna terdaftar, total penghematan seluruh akun, daftar seluruh akun (`Users`), memfilter **User Savings Logs** milik pengguna lain (`All other users` atau per akun tertentu), serta menghapus akun pengguna lain melalui konfirmasi tombol `Delete`.

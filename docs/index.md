@@ -10,7 +10,14 @@
 
 * Arnold Gavrael Bonardo Situmorang - 24/539797/TK/59872
 * Zakhrova Salsabila - 24/534625/TK/59268
-* Johannes De Deo Aryobimo - 24/540351/TK/59948
+* Johannes De Deo Dimas Aryobimo - 24/540351/TK/59948
+
+## Daftar Dokumentasi
+
+* [Arsitektur Sistem, Jaringan, Cloud, & ML](./ARCHITECTURE.md) — Arsitektur *decoupled* 5 halaman frontend, 10 tabel Supabase PostgreSQL / SQLite fallback, Azure Container Apps / Web App, & GitHub Pages (`frontend/out`).
+* [Panduan Demo Produk](./DEMO_GUIDE.md) — Kredensial dua akun demo (`demo@comfyair.id` & `admin@comfyair.id`) serta skenario pengujian seluruh 5 halaman (`/`, `/jadwal`, `/penghematan`, `/akun`, `/admin`).
+* [Panduan Deployment Azure & GitHub Pages](./AZURE_DEPLOYMENT.md) — Deployment kontainer ke Microsoft Azure DTETI FT UGM (`deploy-azure.yml`) dan hosting statis Next.js di GitHub Pages (`deploy-pages.yml`).
+* [Lean Canvas & Analisis Kompetitor](./LEAN_CANVAS.md) — Pemetaan 9 blok Lean Canvas dan perbandingan produk.
 
 ## Informasi Produk
 

@@ -122,3 +122,12 @@ Siapkan hal berikut di GitHub sebelum menjalankan workflow manual dari tab **Act
    - *(Opsional)* `AZURE_CREDENTIALS` — JSON service principal jika ingin login Azure CLI dalam workflow.
 2. **Akses Registry GHCR:** Pastikan visibilitas paket `comfyair-backend` dan `comfyair-frontend` di GitHub Packages diatur ke **Public** (atau tambahkan `DOCKER_REGISTRY_SERVER_*` di App Settings Azure jika private).
 3. Pastikan `WEBSITES_PORT=8000`, `WEBSITES_PORT=3000`, `CORS_ORIGINS`, `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_KEY`, dan `--web-sockets-enabled true` sudah disetel di Azure Portal.
+
+---
+
+## 6. Deployment Frontend Statis ke GitHub Pages (`deploy-pages.yml`)
+
+Selain container di Azure, cabang ini menyediakan workflow [.github/workflows/deploy-pages.yml](../.github/workflows/deploy-pages.yml) yang mem-build aplikasi web Next.js (`frontend/`) sebagai *static export* di GitHub Actions:
+1. Karena `GITHUB_ACTIONS=true`, [frontend/next.config.ts](../frontend/next.config.ts) otomatis menerapkan `basePath: "/ComfyAir"` dan `assetPrefix: "/ComfyAir/"` agar bundel statis di `frontend/out/` berjalan di subpath `https://beambomb.github.io/ComfyAir/`.
+2. Workflow menambahkan berkas `.nojekyll` pada `frontend/out/` dan mempublikasikannya ke environment `github-pages`.
+3. Pastikan variabel `CORS_ORIGINS` pada backend Azure menyertakan `https://beambomb.github.io` apabila frontend diakses melalui GitHub Pages.
