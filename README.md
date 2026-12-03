@@ -2,6 +2,8 @@
 
 **Proyek Senior Project TI · Kelompok AB to Z · DTETI FT UGM**
 
+https://comfyair.duckdns.org
+
 Solusi web berbasis **Jaringan Komputer**, **Komputasi Awan**, dan **Kecerdasan Buatan** untuk merekomendasikan suhu *setpoint* AC secara dinamis berdasarkan cuaca luar *real-time*, mengkalibrasi preferensi kenyamanan pengguna melalui *feedback loop* ML, dan menghitung estimasi penghematan listrik tanpa perangkat keras tambahan.
 
 ---
