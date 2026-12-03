@@ -101,6 +101,19 @@ CREATE TABLE IF NOT EXISTS energy_saving_logs (
     created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS sleep_schedules (
+    schedule_id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL UNIQUE,
+    bedtime TEXT NOT NULL DEFAULT '22:30',
+    wake_time TEXT NOT NULL DEFAULT '06:00',
+    initial_temp_c INTEGER NOT NULL DEFAULT 20,
+    pre_cool_minutes INTEGER NOT NULL DEFAULT 45,
+    target_sleep_hours REAL NOT NULL DEFAULT 8.0,
+    recent_avg_sleep_hours REAL NOT NULL DEFAULT 6.5,
+    schedule_enabled INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_feedback_user ON comfort_feedback(user_id, created_at);
 """
 
@@ -160,6 +173,20 @@ class ComfyAirStorage:
         seeded_accounts: list[tuple[str, str, str, str, str]] = []
         with self._connect() as conn:
             conn.executescript(_SQLITE_SCHEMA)
+            try:
+                conn.execute(
+                    "ALTER TABLE sleep_schedules ADD COLUMN pre_cool_minutes INTEGER NOT NULL DEFAULT 45"
+                )
+            except sqlite3.OperationalError:
+                pass
+            sleep_cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(sleep_schedules)").fetchall()
+            }
+            if "pre_cool_minutes" not in sleep_cols:
+                conn.execute(
+                    "ALTER TABLE sleep_schedules ADD COLUMN pre_cool_minutes INTEGER NOT NULL DEFAULT 45"
+                )
             for role_name, desc in (
                 ("admin", "Administrator dengan akses penuh"),
                 ("user", "Pengguna standar ComfyAir"),
@@ -1084,7 +1111,122 @@ class ComfyAirStorage:
                 pass
         with self._connect() as conn:
             cur = conn.execute("DELETE FROM users WHERE user_id = ?", (user_id,))
+            conn.execute("DELETE FROM sleep_schedules WHERE user_id = ?", (user_id,))
             return deleted_remote or cur.rowcount > 0
+
+    def get_sleep_schedule(self, user_id: str) -> dict[str, Any]:
+        if self._supabase is not None:
+            try:
+                res = (
+                    self._supabase.table("sleep_schedules")
+                    .select("*")
+                    .eq("user_id", user_id)
+                    .limit(1)
+                    .execute()
+                )
+                if res.data:
+                    row = dict(res.data[0])
+                    row["schedule_enabled"] = bool(row.get("schedule_enabled", True))
+                    return row
+            except Exception:
+                pass
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM sleep_schedules WHERE user_id = ?", (user_id,)
+            ).fetchone()
+            if row is None:
+                now = _now_iso()
+                schedule_id = str(uuid.uuid4())
+                conn.execute(
+                    """
+                    INSERT INTO sleep_schedules (
+                        schedule_id, user_id, bedtime, wake_time, initial_temp_c,
+                        pre_cool_minutes, target_sleep_hours, recent_avg_sleep_hours,
+                        schedule_enabled, updated_at
+                    ) VALUES (?, ?, '22:30', '06:00', 20, 45, 8.0, 6.5, 1, ?)
+                    """,
+                    (schedule_id, user_id, now),
+                )
+                row = conn.execute(
+                    "SELECT * FROM sleep_schedules WHERE user_id = ?", (user_id,)
+                ).fetchone()
+            assert row is not None
+            out = dict(row)
+            out["pre_cool_minutes"] = int(out.get("pre_cool_minutes", 45))
+            out["schedule_enabled"] = bool(out.get("schedule_enabled", 1))
+            return out
+
+    def upsert_sleep_schedule(self, user_id: str, data: dict[str, Any]) -> dict[str, Any]:
+        now = _now_iso()
+        current = self.get_sleep_schedule(user_id)
+        updated = {
+            "bedtime": str(data.get("bedtime", current["bedtime"])),
+            "wake_time": str(data.get("wake_time", current["wake_time"])),
+            "initial_temp_c": int(data.get("initial_temp_c", current["initial_temp_c"])),
+            "pre_cool_minutes": int(
+                data.get("pre_cool_minutes", current.get("pre_cool_minutes", 45))
+            ),
+            "target_sleep_hours": float(
+                data.get("target_sleep_hours", current["target_sleep_hours"])
+            ),
+            "recent_avg_sleep_hours": float(
+                data.get("recent_avg_sleep_hours", current["recent_avg_sleep_hours"])
+            ),
+            "schedule_enabled": bool(
+                data.get("schedule_enabled", current["schedule_enabled"])
+            ),
+            "updated_at": now,
+        }
+        if self._supabase is not None:
+            try:
+                res = (
+                    self._supabase.table("sleep_schedules")
+                    .upsert(
+                        {
+                            "schedule_id": current["schedule_id"],
+                            "user_id": user_id,
+                            **updated,
+                        },
+                        on_conflict="user_id",
+                    )
+                    .execute()
+                )
+                if res.data:
+                    out = dict(res.data[0])
+                    out["pre_cool_minutes"] = int(out.get("pre_cool_minutes", 45))
+                    out["schedule_enabled"] = bool(out.get("schedule_enabled", True))
+                    return out
+            except Exception:
+                pass
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE sleep_schedules
+                SET bedtime = ?, wake_time = ?, initial_temp_c = ?, pre_cool_minutes = ?,
+                    target_sleep_hours = ?, recent_avg_sleep_hours = ?,
+                    schedule_enabled = ?, updated_at = ?
+                WHERE user_id = ?
+                """,
+                (
+                    updated["bedtime"],
+                    updated["wake_time"],
+                    updated["initial_temp_c"],
+                    updated["pre_cool_minutes"],
+                    updated["target_sleep_hours"],
+                    updated["recent_avg_sleep_hours"],
+                    1 if updated["schedule_enabled"] else 0,
+                    now,
+                    user_id,
+                ),
+            )
+            row = conn.execute(
+                "SELECT * FROM sleep_schedules WHERE user_id = ?", (user_id,)
+            ).fetchone()
+            assert row is not None
+            out = dict(row)
+            out["pre_cool_minutes"] = int(out.get("pre_cool_minutes", 45))
+            out["schedule_enabled"] = bool(out.get("schedule_enabled", 1))
+            return out
 
 
 _storage_instance: ComfyAirStorage | None = None

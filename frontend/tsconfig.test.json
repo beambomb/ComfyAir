@@ -8,6 +8,11 @@
     "rootDir": "src",
     "isolatedModules": false
   },
-  "include": ["src/lib/comfort.ts", "src/lib/__tests__/comfort.test.ts"],
+  "include": [
+    "src/lib/comfort.ts",
+    "src/lib/sleep.ts",
+    "src/lib/__tests__/comfort.test.ts",
+    "src/lib/__tests__/sleep.test.ts"
+  ],
   "exclude": ["node_modules", ".next", ".tmp-test"]
 }

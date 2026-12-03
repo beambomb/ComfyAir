@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc -p tsconfig.test.json && node --test .tmp-test/lib/__tests__/comfort.test.js"
+    "test": "tsc -p tsconfig.test.json && node --test .tmp-test/lib/__tests__/comfort.test.js .tmp-test/lib/__tests__/sleep.test.js"
   },
   "dependencies": {
     "lucide-react": "^1.86.0",

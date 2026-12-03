@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gauge, LogIn, Shield, User, Zap, type LucideIcon } from "lucide-react";
+import { Gauge, LogIn, Moon, Shield, User, Zap, type LucideIcon } from "lucide-react";
 import AmbientStatus from "./AmbientStatus";
 import BrandLogo from "./BrandLogo";
 import { useComfortState } from "./ComfortProvider";
@@ -16,6 +16,7 @@ type NavItem = {
 
 const BASE_NAV_ITEMS: readonly NavItem[] = [
   { href: "/", label: "Dasbor", Icon: Gauge },
+  { href: "/jadwal", label: "Jadwal", Icon: Moon },
   { href: "/penghematan", label: "Penghematan", Icon: Zap },
 ];
 

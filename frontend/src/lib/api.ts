@@ -1,5 +1,10 @@
 import type { CityInfo } from "./cities";
 import type { Mode, PeriodId } from "./comfort";
+import type {
+  SleepCurveRequest,
+  SleepCurveResult,
+  SleepScheduleConfig,
+} from "./sleep";
 import { fetchJson } from "./http";
 
 export const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(
@@ -423,5 +428,34 @@ export function deleteAdminUser(token: string, userId: string): Promise<void> {
   return apiRequest(`/api/v1/admin/users/${encodeURIComponent(userId)}`, {
     method: "DELETE",
     headers: authHeader(token),
+  });
+}
+
+export async function fetchSleepCurve(
+  input: SleepCurveRequest,
+  token?: string | null,
+): Promise<SleepCurveResult> {
+  const res = await apiRequest<SleepCurveResult>("/api/v1/sleep/curve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...authHeader(token) },
+    body: JSON.stringify(input),
+  });
+  return { ...res, source: "api" };
+}
+
+export function fetchSleepSchedule(token: string): Promise<SleepScheduleConfig> {
+  return apiRequest<SleepScheduleConfig>("/api/v1/sleep/schedule", {
+    headers: authHeader(token),
+  });
+}
+
+export function saveSleepSchedule(
+  token: string,
+  payload: Partial<SleepScheduleConfig>,
+): Promise<SleepScheduleConfig> {
+  return apiRequest<SleepScheduleConfig>("/api/v1/sleep/schedule", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...authHeader(token) },
+    body: JSON.stringify(payload),
   });
 }

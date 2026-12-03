@@ -192,14 +192,30 @@
 }
 
 @media (max-width: 767px) {
+  .main {
+    padding-block: 20px 48px;
+  }
+
   .pillarGrid {
     grid-template-columns: 1fr;
     gap: 24px;
   }
+
+  .profileRow dd {
+    overflow-wrap: anywhere;
+    text-align: right;
+  }
 }
 
 @media (max-width: 479px) {
+  .headerActions {
+    width: 100%;
+  }
+
+  .adminLinkBtn,
+  .logoutBtn,
   .guestLoginBtn {
+    flex: 1 1 140px;
     width: 100%;
   }
 }
