@@ -142,14 +142,14 @@ export default function SleepView() {
   return (
     <main id="main-content" className={styles.main}>
       <div className="container">
-        <div className={styles.topRow}>
-          <h1 className={styles.heading}>Sleep Debt</h1>
-          <p className={styles.scoreReadout}>
-            Score <strong>{debt.sleep_score}/100</strong> · {debt.status_label}
-          </p>
-        </div>
+        <div className={styles.sleepShell}>
+          <div className={styles.topRow}>
+            <h1 className={styles.heading}>Sleep Debt</h1>
+            <p className={styles.scoreReadout}>
+              Score <strong>{debt.sleep_score}/100</strong> · {debt.status_label}
+            </p>
+          </div>
 
-        <div className={styles.sleepGrid}>
           <section className={styles.controlsCol} aria-label="Sleep schedule and target">
             <div className={styles.timeFields}>
               <div className={styles.fieldGroup}>
@@ -245,6 +245,19 @@ export default function SleepView() {
                 </div>
               </dl>
 
+              <div className={styles.tipBox}>
+                <p className={styles.tipText}>{debt.advice}</p>
+                {needsEarlierBedtime && (
+                  <button
+                    type="button"
+                    className={styles.tipActionBtn}
+                    onClick={handleApplySuggestedBedtime}
+                  >
+                    Move bedtime to {suggestedBedtime}
+                  </button>
+                )}
+              </div>
+
               <div className={styles.actionRow}>
                 <button
                   type="button"
@@ -275,40 +288,6 @@ export default function SleepView() {
                   to sync.
                 </p>
               )}
-            </div>
-          </section>
-
-          <section className={styles.chatCol} aria-label="AI Sleep Assistant">
-            <div className={styles.chatWindow}>
-              <div className={styles.chatHeader}>
-                <div className={styles.chatTitleGroup}>
-                  <span className={styles.chatDot} aria-hidden="true" />
-                  <span className={styles.aiSlotLabel}>AI Sleep Assistant</span>
-                </div>
-                <span className={styles.aiSlotTag}>Ready to connect</span>
-              </div>
-
-              <div className={styles.chatMessages}>
-                <div className={styles.chatBubbleBot}>
-                  <p className={styles.chatBubbleText}>{debt.advice}</p>
-                  {needsEarlierBedtime && (
-                    <button
-                      type="button"
-                      className={styles.aiActionBtn}
-                      onClick={handleApplySuggestedBedtime}
-                    >
-                      Move bedtime to {suggestedBedtime}
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className={styles.chatComposer} aria-disabled="true">
-                <span className={styles.aiPromptPlaceholder}>
-                  Ask the AI Assistant about sleep schedules & rhythm...
-                </span>
-                <span className={styles.chatSendBadge}>Soon</span>
-              </div>
             </div>
           </section>
         </div>

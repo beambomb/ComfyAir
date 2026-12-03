@@ -58,7 +58,7 @@ Di wilayah tropis Indonesia, pengguna AC rumah tangga umumnya menyetel suhu kons
 | **FR 9** | Kalkulasi & pencatatan penghematan kWh dan Rupiah | `POST / DELETE /api/v1/savings/logs` | `/penghematan` |
 
 **Fitur Tambahan & Kredensial Demo:**
-- **Pelacak Utang Tidur (`/jadwal`) & Console Admin (`/admin`):** Manajemen target tidur (`GET / PUT /api/v1/sleep-schedule`) serta pemantauan log dan manajemen pengguna oleh admin (`GET /api/v1/admin/users`, `GET /api/v1/admin/savings/logs`, `DELETE /api/v1/admin/users/{user_id}`).
+- **Pelacak Utang Tidur (`/jadwal`) & Console Admin (`/admin`):** Manajemen jadwal dan target tidur (`GET / PUT /api/v1/sleep/schedule`) serta pemantauan log dan manajemen pengguna oleh admin (`GET /api/v1/admin/users`, `GET /api/v1/admin/savings/logs`, `DELETE /api/v1/admin/users/{user_id}`).
 - **Akun Demo Siap Pakai:** User Demo (`demo@comfyair.id` / `comfyair123`) dan Admin Demo (`admin@comfyair.id` / `admin123`).
 
 ---

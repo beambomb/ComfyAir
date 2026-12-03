@@ -1,7 +1,12 @@
-/* Single-screen Sleep Debt layout: Left (Schedule + Jadwal vs Target + Target Ideal), Right (Full Chatbot Window). */
+/* Centered single-column Sleep Debt layout with inline schedule tip. */
 
 .main {
   padding-block: clamp(20px, 3vw, 36px) clamp(32px, 5vw, 56px);
+}
+
+.sleepShell {
+  max-width: 640px;
+  margin-inline: auto;
 }
 
 .topRow {
@@ -31,14 +36,7 @@
   color: var(--accent-text);
 }
 
-.sleepGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
-}
-
-.controlsCol,
-.chatCol {
+.controlsCol {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -332,65 +330,10 @@
   text-decoration: underline;
 }
 
-/* Right Column: Full Chatbot Window */
+/* Compact inline schedule recommendation tip */
 
-.chatWindow {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 360px;
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius);
-  background-color: var(--bg);
-  overflow: hidden;
-}
-
-.chatHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--rule);
-  background-color: var(--surface-muted);
-}
-
-.chatTitleGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.chatDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--accent-text);
-}
-
-.aiSlotLabel {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.aiSlotTag {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-}
-
-.chatMessages {
-  flex: 1 1 auto;
-  padding: 16px 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  gap: 12px;
-}
-
-.chatBubbleBot {
-  align-self: flex-start;
-  max-width: 92%;
+.tipBox {
+  margin-top: 14px;
   padding: 12px 14px;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -400,13 +343,13 @@
   gap: 10px;
 }
 
-.chatBubbleText {
+.tipText {
   font-size: 0.875rem;
   line-height: 1.55;
   color: var(--text);
 }
 
-.aiActionBtn {
+.tipActionBtn {
   align-self: flex-start;
   min-height: 40px;
   padding: 0 14px;
@@ -420,45 +363,19 @@
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 80ms ease;
 }
 
-.aiActionBtn:hover {
+.tipActionBtn:hover {
   background-color: var(--accent);
   border-color: var(--accent);
   color: var(--accent-fg);
 }
 
-.aiActionBtn:active {
+.tipActionBtn:active {
   transform: translateY(1px);
-}
-
-.chatComposer {
-  min-height: 48px;
-  padding: 0 14px;
-  border-top: 1px solid var(--rule);
-  background-color: var(--surface-muted);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.aiPromptPlaceholder {
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
-}
-
-.chatSendBadge {
-  padding: 4px 10px;
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius);
-  background-color: var(--bg);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-secondary);
 }
 
 @media (max-width: 519px) {
   .primaryBtn,
-  .aiActionBtn {
+  .tipActionBtn {
     width: 100%;
   }
 }
@@ -466,16 +383,8 @@
 @media (prefers-reduced-motion: reduce) {
   .stepperBtn,
   .primaryBtn,
-  .aiActionBtn,
+  .tipActionBtn,
   .bulletFillAccent {
     transition: none;
-  }
-}
-
-@media (min-width: 768px) {
-  .sleepGrid {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-    gap: 44px;
-    align-items: stretch;
   }
 }

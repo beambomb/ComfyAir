@@ -1,4 +1,4 @@
-"""Sleep scheduling, circadian curve simulation, and sleep debt API routes."""
+"""Sleep scheduling API routes."""
 
 from __future__ import annotations
 
@@ -6,26 +6,14 @@ from typing import Any
 
 from fastapi import APIRouter, Depends
 
-from app.api.deps import get_current_user, get_optional_user
+from app.api.deps import get_current_user
 from app.core.storage import get_storage
 from app.schemas.sleep import (
-    SleepCurveResponse,
-    SleepScheduleRequest,
     SleepScheduleResponse,
     SleepScheduleSaveRequest,
 )
-from app.services.sleep_service import generate_sleep_curve
 
 router = APIRouter(prefix="/sleep", tags=["Sleep"])
-
-
-@router.post("/curve", response_model=SleepCurveResponse)
-def simulate_sleep_curve(
-    req: SleepScheduleRequest,
-    user: dict[str, Any] | None = Depends(get_optional_user),
-):
-    user_id = user["user_id"] if user else None
-    return generate_sleep_curve(req, user_id=user_id)
 
 
 @router.get("/schedule", response_model=SleepScheduleResponse)
