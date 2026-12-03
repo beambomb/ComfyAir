@@ -31,12 +31,16 @@
   width: 8px;
   height: 8px;
   border-radius: 999px;
-  background-color: #94a3b8;
+  background-color: #64748b;
   transition: background-color 200ms ease;
 }
 
+:global(:root[data-theme="dark"]) .statusBeacon {
+  background-color: #94a3b8;
+}
+
 .statusBeacon[data-tone="cooling"] {
-  background-color: var(--accent);
+  background-color: var(--accent-text);
   box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.55);
   animation: beaconPulse 2.4s ease-out infinite;
 }
@@ -65,7 +69,7 @@
 }
 
 .setpointValue[data-off] {
-  color: #8a8f98;
+  color: var(--text-muted);
 }
 
 .setpointUnit {
@@ -94,7 +98,7 @@
 }
 
 .modeField[data-off] {
-  opacity: 0.55;
+  opacity: 0.72;
 }
 
 .segmented {
@@ -103,6 +107,7 @@
   gap: 2px;
   padding: 4px;
   background-color: var(--surface-muted);
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
 }
 
@@ -129,17 +134,17 @@
 
 .segmentOption[data-checked] {
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   font-weight: 600;
 }
 
 .segmentOption[data-checked]:hover {
   background-color: var(--accent-hover);
-  color: #ffffff;
+  color: var(--accent-fg);
 }
 
 .segmentOption:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: -2px;
 }
 
@@ -175,7 +180,7 @@
 .powerButton[aria-pressed="false"] {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
 }
 
 .powerButton[aria-pressed="false"]:hover {
@@ -191,12 +196,8 @@
 }
 
 .modelNote[data-warn] {
-  color: #b45309;
-  font-weight: 500;
-}
-
-:global(:root[data-theme="dark"]) .modelNote[data-warn] {
-  color: #fbbf24;
+  color: var(--warn-text);
+  font-weight: 600;
 }
 
 .feedbackSection {
@@ -228,24 +229,26 @@
 .feedbackBtn {
   min-height: 44px;
   padding: 0 8px;
-  border: 0;
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
   background-color: var(--surface-muted);
   color: var(--text);
   font-size: 0.875rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .feedbackBtn:hover:not(:disabled) {
+  border-color: var(--input-border);
   background-color: var(--surface-hover);
 }
 
 .feedbackBtn[data-active],
 .feedbackBtn[data-active]:hover:not(:disabled) {
+  border-color: var(--accent);
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
 }
 
 .feedbackBtn:disabled {
@@ -257,15 +260,11 @@
   margin-top: 8px;
   font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .feedbackNote[data-tone="error"] {
-  color: #b91c1c;
-}
-
-:global(:root[data-theme="dark"]) .feedbackNote[data-tone="error"] {
-  color: #f87171;
+  color: var(--danger-text);
 }
 
 .weatherHeader {
@@ -295,12 +294,12 @@
   background: transparent;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   cursor: pointer;
 }
 
 .resetButton:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text-hover);
   text-decoration: underline;
 }
 
@@ -310,7 +309,7 @@
   border: 1px solid var(--input-border);
   border-radius: var(--radius);
   background: var(--bg);
-  color: var(--text-secondary);
+  color: var(--text);
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
@@ -319,13 +318,14 @@
 
 .simToggle:hover {
   border-color: var(--rule-strong);
+  background-color: var(--surface-muted);
   color: var(--text);
 }
 
 .simToggle[aria-pressed="true"] {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
 }
 
 .liveSource {
@@ -339,7 +339,7 @@
   margin-bottom: 12px;
   border-radius: 8px;
   background-color: var(--surface-muted);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--input-border);
 }
 
 .timeSimHeader {
@@ -353,7 +353,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .timeSlider {
@@ -372,10 +372,10 @@
 .presetBtn {
   min-height: 32px;
   padding: 0 6px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius);
   background-color: var(--bg);
-  color: var(--text-secondary);
+  color: var(--text);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -384,13 +384,14 @@
 
 .presetBtn:hover {
   border-color: var(--rule-strong);
+  background-color: var(--surface-hover);
   color: var(--text);
 }
 
 .presetBtn[data-active] {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
 }
 
 @keyframes setpointPop {
@@ -440,8 +441,8 @@
 
 .citySelect:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 1px var(--accent-text);
 }
 
 .metricRows {
@@ -502,22 +503,25 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 0;
+  border: 1px solid var(--input-border);
   border-radius: var(--radius);
   background-color: var(--surface-muted);
   color: var(--text);
   font-size: 1.125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 
 .stepButton:hover:not([aria-disabled="true"]) {
+  border-color: var(--rule-strong);
   background-color: var(--surface-hover);
 }
 
 .stepButton[aria-disabled="true"] {
-  color: #a3a8b0;
+  color: var(--text-muted);
+  border-color: var(--rule);
+  opacity: 0.65;
   cursor: not-allowed;
 }
 
@@ -568,11 +572,12 @@
 }
 
 .sleepShortcutLink {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   text-decoration: none;
 }
 
 .sleepShortcutLink:hover {
+  color: var(--accent-text-hover);
   text-decoration: underline;
 }

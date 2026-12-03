@@ -74,12 +74,12 @@
   align-items: center;
   padding: 4px 10px;
   border-radius: 999px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--input-border);
   background-color: var(--surface-muted);
   font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .metricGrid {
@@ -136,7 +136,7 @@
 
 .card {
   padding: clamp(22px, 3vw, 28px);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--input-border);
   border-radius: calc(var(--radius) + 4px);
   background-color: var(--surface-muted);
 }
@@ -147,7 +147,7 @@
   gap: 2px;
   padding: 4px;
   background-color: var(--bg);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--input-border);
   border-radius: var(--radius);
   margin-bottom: 20px;
 }
@@ -168,7 +168,7 @@
 
 .toggleOpt[data-checked] {
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   font-weight: 600;
 }
 
@@ -214,8 +214,8 @@
 
 .fieldControl:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 1px var(--accent-text);
 }
 
 .passwordWrap {
@@ -236,29 +236,25 @@
   border: 0;
   border-radius: calc(var(--radius) - 2px);
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 .togglePasswordBtn:hover {
+  color: var(--accent-text-hover);
   background-color: var(--surface-muted);
 }
 
 .errorText {
   padding: 10px 12px;
   border-radius: var(--radius);
-  border: 1px solid #ef4444;
-  background-color: rgba(239, 68, 68, 0.1);
+  border: 1px solid var(--danger-border);
+  background-color: var(--danger-bg);
   font-size: 0.875rem;
   font-weight: 600;
-  color: #b91c1c;
-}
-
-:global(:root[data-theme="dark"]) .errorText {
-  color: #fca5a5;
-  background-color: rgba(239, 68, 68, 0.16);
+  color: var(--danger-text);
 }
 
 .formActions {
@@ -276,7 +272,7 @@
   border: 1.5px solid var(--accent);
   border-radius: var(--radius);
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
@@ -331,7 +327,7 @@
   gap: 4px;
   min-height: 58px;
   padding: 10px 12px;
-  border: 1px solid var(--rule-strong);
+  border: 1.5px solid var(--input-border);
   border-radius: var(--radius);
   background-color: var(--bg);
   color: var(--text);
@@ -344,7 +340,7 @@
 }
 
 .demoOptionBtn:hover:not(:disabled) {
-  border-color: var(--accent);
+  border-color: var(--accent-text);
   background-color: var(--surface-hover);
   transform: translateY(-1px);
 }
@@ -364,7 +360,7 @@
 .demoOptionTitle {
   font-size: 0.875rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .demoOptionEmail {
@@ -424,7 +420,7 @@
 .primaryLinkBtn {
   background-color: var(--accent);
   border: 1.5px solid var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
 }
 
 .primaryLinkBtn:hover {
@@ -456,7 +452,7 @@
 }
 
 .textDangerBtn:hover {
-  color: var(--text);
+  color: var(--danger-text);
   text-decoration: underline;
 }
 

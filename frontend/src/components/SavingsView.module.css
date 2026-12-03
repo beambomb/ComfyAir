@@ -24,6 +24,7 @@
   gap: 2px;
   padding: 4px;
   background-color: var(--surface-muted);
+  border: 1px solid var(--rule);
   border-radius: var(--radius);
   min-width: 260px;
 }
@@ -50,12 +51,12 @@
 
 .periodOption[data-checked] {
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   font-weight: 600;
 }
 
 .periodOption:focus-within {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: -2px;
 }
 
@@ -85,12 +86,13 @@
 }
 
 .inlineLink {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   text-decoration: none;
 }
 
 .inlineLink:hover {
+  color: var(--accent-text-hover);
   text-decoration: underline;
 }
 
@@ -142,8 +144,8 @@
 
 .fieldControl:focus {
   outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 1px var(--accent-text);
 }
 
 .baselineSummary {
@@ -167,7 +169,7 @@
   border: 1.5px solid var(--accent);
   border-radius: var(--radius);
   background-color: var(--accent);
-  color: #ffffff;
+  color: var(--accent-fg);
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
@@ -191,27 +193,26 @@
 }
 
 .secondaryBtn:disabled {
-  opacity: 0.5;
+  background-color: var(--surface-muted);
+  border-color: var(--input-border);
+  color: var(--text-secondary);
+  opacity: 1;
   cursor: default;
 }
 
 .secondaryBtn:hover:not(:disabled) {
   background-color: var(--rule-strong);
-  color: #ffffff;
+  color: var(--bg);
 }
 
 .notice {
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .notice[data-tone="error"] {
-  color: #b91c1c;
-}
-
-:global(:root[data-theme="dark"]) .notice[data-tone="error"] {
-  color: #f87171;
+  color: var(--danger-text);
 }
 
 .guestPrompt {
@@ -221,12 +222,13 @@
 }
 
 .guestLink {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   text-decoration: none;
 }
 
 .guestLink:hover {
+  color: var(--accent-text-hover);
   text-decoration: underline;
 }
 
@@ -272,13 +274,13 @@
   margin-left: 8px;
   font-size: 0.875rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .costRow.totalRow dd.totalValue {
   font-size: clamp(1.375rem, 3vw, 1.75rem);
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .compareBars {
@@ -308,7 +310,8 @@
   width: 100%;
   height: 8px;
   border-radius: 4px;
-  background-color: var(--surface-muted);
+  background-color: var(--surface-track);
+  border: 1px solid var(--rule);
   overflow: hidden;
 }
 
@@ -321,7 +324,7 @@
 .compareFillAccent {
   height: 100%;
   border-radius: 4px;
-  background-color: var(--accent);
+  background-color: var(--accent-text);
   transition: width 220ms ease;
 }
 
@@ -354,7 +357,7 @@
 }
 
 .historyTotal strong {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .emptyText {
@@ -393,7 +396,7 @@
 
 .savedCell {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .actionCell {
@@ -407,13 +410,13 @@
   border: 0;
   background: transparent;
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
 }
 
 .deleteBtn:hover {
-  color: var(--text);
+  color: var(--danger-text);
   text-decoration: underline;
 }
 
@@ -435,11 +438,7 @@
 }
 
 .confirmDeleteBtn {
-  color: #b91c1c;
-}
-
-:global(:root[data-theme="dark"]) .confirmDeleteBtn {
-  color: #f87171;
+  color: var(--danger-text);
 }
 
 .cancelDeleteBtn {

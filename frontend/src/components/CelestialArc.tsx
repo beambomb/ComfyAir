@@ -135,17 +135,17 @@ export default function CelestialArc({
           y1="80"
           x2="264"
           y2="80"
-          stroke={dayActive ? "rgba(15, 23, 42, 0.14)" : "rgba(148, 163, 184, 0.24)"}
-          strokeWidth="1"
+          stroke="var(--arc-horizon)"
+          strokeWidth="1.2"
         />
-        <circle cx="32" cy="80" r="2.5" fill={dayActive ? "#f59e0b" : "#818cf8"} opacity="0.65" />
-        <circle cx="248" cy="80" r="2.5" fill={dayActive ? "#f97316" : "#6366f1"} opacity="0.65" />
+        <circle cx="32" cy="80" r="2.5" fill="var(--arc-endpoint-start)" opacity="0.9" />
+        <circle cx="248" cy="80" r="2.5" fill="var(--arc-endpoint-end)" opacity="0.9" />
 
         {/* Dashed full orbit */}
         <path
           d={arcTotalPath}
           fill="none"
-          stroke={dayActive ? "rgba(217, 119, 6, 0.25)" : "rgba(165, 180, 252, 0.25)"}
+          stroke="var(--arc-orbit)"
           strokeWidth="1.5"
           strokeDasharray="4 4"
         />
@@ -154,7 +154,7 @@ export default function CelestialArc({
         <path
           d={arcActivePath}
           fill="none"
-          stroke={dayActive ? "#f59e0b" : "#818cf8"}
+          stroke="var(--arc-active)"
           strokeWidth="2.2"
           strokeLinecap="round"
         />
@@ -183,9 +183,9 @@ export default function CelestialArc({
         {/* Drifting clouds */}
         {showClouds ? (
           <g
-            fill={dayActive ? "rgba(255, 255, 255, 0.85)" : "rgba(148, 163, 184, 0.25)"}
-            stroke={dayActive ? "rgba(148, 163, 184, 0.35)" : "rgba(199, 210, 254, 0.25)"}
-            strokeWidth="0.8"
+            fill="var(--arc-cloud-fill)"
+            stroke="var(--arc-cloud-stroke)"
+            strokeWidth="0.9"
           >
             <path
               className={styles.cloudDriftSlow}
@@ -200,7 +200,7 @@ export default function CelestialArc({
 
         {/* Multi-layer rain streaks */}
         {kind === "rain" || kind === "storm" ? (
-          <g stroke={dayActive ? "#2563eb" : "#60a5fa"} strokeWidth="1.4" strokeLinecap="round">
+          <g stroke="var(--arc-rain)" strokeWidth="1.5" strokeLinecap="round">
             <line x1="76" y1="54" x2="72" y2="63" className={styles.rainDrop} />
             <line x1="92" y1="52" x2="88" y2="61" className={styles.rainDropDelay} />
             <line x1="138" y1="48" x2="134" y2="57" className={styles.rainDrop} />
