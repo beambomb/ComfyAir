@@ -29,7 +29,7 @@ title: Overview & Dokumentasi
 
 * **5 Halaman Aplikasi + Login Dua Peran:** Dashboard utama (`/`), Pelacak Utang Tidur (`/jadwal`), Kalkulator Penghematan Listrik (`/penghematan`), Console Admin (`/admin` untuk pantau log lintas pengguna & hapus akun), Pengaturan Akun (`/akun`), serta `/login` dengan tombol masuk cepat **User Demo** (`demo@comfyair.id`) dan **Admin Demo** (`admin@comfyair.id`).
 * **Teknologi:** Frontend **Next.js 16 + React 19 + TypeScript + Tailwind CSS v4**, Backend **FastAPI (Python 3.12) + Pydantic v2 + Uvicorn**, Basis Data **Supabase PostgreSQL (10 tabel relasional) + cadangan SQLite lokal**, serta Model AI **`XGBRegressor` (`Test R² = 0,4658`, `Test MAE = 0,8751°C`, `82,2%` akurat dalam `±1,5°C`)**.
-* **Pengujian Otomatis:** `34` unit test backend (`pytest`) dan `12` unit test frontend terverifikasi lulus.
+* **Pengujian Otomatis:** `35` unit test backend (`pytest`) dan `11` unit test frontend terverifikasi lulus.
 
 ---
 

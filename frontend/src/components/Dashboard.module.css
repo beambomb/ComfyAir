@@ -565,19 +565,3 @@
     width: 78px;
   }
 }
-
-.sleepShortcut {
-  margin-top: 8px;
-  font-size: 0.8125rem;
-}
-
-.sleepShortcutLink {
-  color: var(--accent-text);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.sleepShortcutLink:hover {
-  color: var(--accent-text-hover);
-  text-decoration: underline;
-}
